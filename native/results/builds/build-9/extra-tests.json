@@ -1,0 +1,36 @@
+{
+  "library_sha256": "fc4ca9bf8d80e9cd9c176f5d59ac3bdaff70c53b08cad5f5b899bbf811e1b430",
+  "torch": "2.8.0a0+gitba56102",
+  "backend": 600,
+  "tests": [
+    "test_cuda.TestCuda.test_cudnn_allow_tf32_get_set",
+    "test_cuda.TestCuda.test_cudnn_multiple_threads_same_device",
+    "test_cuda.TestCuda.test_graph_cudnn_dropout",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_d256_heuristic_cuda",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_different_dk_dv_cuda",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_fail_d128_cuda",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_gqa_cuda",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_nonmodulo64seqlen_cuda",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_preserves_query_layout_cuda",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_trivial_output_transpose_cuda",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_scaled_dot_product_attention_cudnn_nested_type_nested_is_contiguous_True_cuda"
+  ],
+  "ran": 11,
+  "passed": 3,
+  "implementation": "TinyDNN",
+  "source": "ba56102",
+  "expected_failures": [],
+  "unexpected_successes": [],
+  "skipped": {
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_d256_heuristic_cuda": "cuDNN Attention is not supported on this system",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_different_dk_dv_cuda": "cuDNN Attention is not supported on this system",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_fail_d128_cuda": "cuDNN Attention is not supported on this system",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_gqa_cuda": "cuDNN Attention is not supported on this system",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_nonmodulo64seqlen_cuda": "cudnn Attention is not supported on this system",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_preserves_query_layout_cuda": "cudnn Attention is not supported on this system",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_cudnn_attention_trivial_output_transpose_cuda": "cudnn Attention is not supported on this system",
+    "test_transformers.TestSDPACudaOnlyCUDA.test_scaled_dot_product_attention_cudnn_nested_type_nested_is_contiguous_True_cuda": "Fused SDPA was not built for this system"
+  },
+  "failures": [],
+  "errors": []
+}

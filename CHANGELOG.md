@@ -6,6 +6,17 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [9]
+
+Runtime hardening and direct kernels.
+
+### Added
+
+- Direct single-plane convolution for filters up to 49 elements.
+- INT8 max pooling for contiguous and channels-last inputs with unit dilation.
+- Serialized TinyBLAS handle creation.
+- Large sequence launches split into time steps with parallel hidden units.
+
 ## [8]
 
 First clean TinyDNN wheel.
@@ -14,4 +25,5 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[9]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-9
 [8]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-8
