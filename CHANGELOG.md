@@ -6,6 +6,18 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [15]
+
+Fused normalization fixes.
+
+### Added
+
+- Corrected the four fused spatial-normalization cases.
+
+### Fixed
+
+- Four fused spatial-normalization cases from build 14.
+
 ## [14]
 
 Direct convolution and workspace recovery.
@@ -69,6 +81,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[15]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-15
 [14]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-14
 [13]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-13
 [12]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-12
