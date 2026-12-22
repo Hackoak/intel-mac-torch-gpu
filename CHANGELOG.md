@@ -6,6 +6,14 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [13]
+
+Independent key and value heads.
+
+### Added
+
+- Independent key and value head grouping, with singleton transposes.
+
 ## [12]
 
 Variable-length attention.
@@ -50,6 +58,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[13]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-13
 [12]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-12
 [11]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-11
 [10]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-10
