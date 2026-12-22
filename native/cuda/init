@@ -1,0 +1,35 @@
+#!/bin/busybox sh
+# No networking, host mounts, external disk or GPU in this guest.
+export PATH=/bin:/usr/bin:/cuda/bin
+/bin/busybox --install -s /bin
+exec >/boot.log 2>&1
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+exec </dev/null
+for module in virtio virtio_ring virtio_pci_legacy_dev virtio_pci_modern_dev virtio_pci virtio_blk virtio_console virtio_rng; do
+    if [ -r "/modules/$module.ko" ]; then insmod "/modules/$module.ko"; fi
+done
+mkdir -p /out
+i=0
+while [ ! -b /dev/vda ] && [ "$i" -lt 100 ]; do
+    sleep 0.05
+    i=$((i+1))
+done
+if [ -c /dev/hvc0 ]; then cat /boot.log >/dev/hvc0; fi
+cp /boot.log /out/compiler.log
+(
+    set -ex
+    uname -a
+    gcc --version
+    nvcc --version
+    ptxas --version
+    cd /out
+    nvcc --cubin -std=c++17 -O3 --gpu-architecture=sm_86 -Xptxas=-v /input.cu -o device.cubin
+    cuobjdump --dump-resource-usage device.cubin
+    echo PASS > success
+) >>/out/compiler.log 2>&1
+cd /out
+tar cf /dev/vda .
+sync
+poweroff -f

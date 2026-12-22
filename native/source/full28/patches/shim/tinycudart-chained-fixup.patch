@@ -1,0 +1,35 @@
+--- a/vendor/macuda/cuda-shim/libtinycudart/fatbin.c	2026-12-20 06:50:28
++++ b/vendor/macuda/cuda-shim/libtinycudart/fatbin.c	2026-12-20 06:50:28
+@@ -6,9 +6,31 @@
+ struct fat_wrapper { int magic; int version; const void* data; void* filename; };
+ // find the embedded cubin ELF inside the fatbin blob. Scaffold: locate the ELF magic and size it from the ELF header.
+ // TODO(real): parse the fatbinary entry table (kind, sm_arch) to pick the matching arch instead of the first ELF.
++#include <dlfcn.h>
++// LocalLLM: a Mach-O chained-fixup segment covers at most 65535 pages (16-bit
++// page_count). libtorch_cuda's __NV_CUDA segment is ~481 MB, so dyld never
++// rebases wrappers past that limit and w->data still holds the on-disk value:
++// DYLD_CHAINED_PTR_64_OFFSET (low 36 bits = offset from the image's Mach
++// header, next-link bits above) or, at the end of a chain, the bare offset.
++// Rebuild the address from the image base and accept it only if it points at
++// an ELF image inside this library.
++static const unsigned char* wrapper_data(const struct fat_wrapper* w) {
++  uintptr_t v = (uintptr_t)w->data;
++  Dl_info info;
++  if (!dladdr((const void*)w, &info) || !info.dli_fbase) return (const unsigned char*)w->data;
++  uintptr_t base = (uintptr_t)info.dli_fbase;
++  if ((v >> 48) != 0 || v < base) {
++    const unsigned char* p = (const unsigned char*)(base + (v & 0xFFFFFFFFFull));
++    Dl_info at;
++    if (dladdr(p, &at) && at.dli_fbase == info.dli_fbase && memcmp(p, "\x7f" "ELF", 4) == 0) return p;
++    return NULL;
++  }
++  return (const unsigned char*)w->data;
++}
+ int tinycudart_extract_cubin(const void* fatCubin, const void** out, size_t* out_len) {
+   const struct fat_wrapper* w = (const struct fat_wrapper*)fatCubin;
+-  const unsigned char* data = (const unsigned char*)(w && w->magic == 0x466243b1 ? w->data : fatCubin);
++  const unsigned char* data = (const unsigned char*)(w && w->magic == 0x466243b1 ? wrapper_data(w) : fatCubin);
++  if (!data) return -1;
+   // scan up to 8 MB for the ELF magic \x7fELF
+   const unsigned char elf[4] = {0x7f,'E','L','F'};
+   for (size_t i = 0; i < (8u<<20); i++) {

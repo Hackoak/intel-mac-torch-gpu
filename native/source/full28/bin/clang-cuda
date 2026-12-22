@@ -1,0 +1,56 @@
+#!/bin/bash
+# CUDA compiler for the PyTorch 2.8 macOS build (CMAKE_CUDA_COMPILER).
+# Clang 21 compiles host (x86_64 Mach-O) and device (NVPTX) code from each .cu;
+# cudapath/bin/ptxas sends PTX to the local Linux VM for sm_86 cubins.
+#
+# Fixed flags:
+#   --no-default-config, -nostdinc++ + SDK libc++  same libc++ headers as the
+#                                                  AppleClang-built CPU code
+#   --no-offload-new-driver                        classic fatbin embedding
+#   -D_ALLOW_UNSUPPORTED_LIBCPP                    NVIDIA's opt-out for libc++
+#   -D_LIBCUDACXX_*_HAS_CONST_OVERLOADS            Apple libc++ already declares
+#                                                  C++ strchr/memchr overloads;
+#                                                  libcu++ must not add HD ones
+#   -Xclang -target-sdk-version=12.8               Darwin otherwise sends the
+#                                                  macOS SDK version, which
+#                                                  selects the legacy launch ABI
+# nvcc-only options that PyTorch's CMake adds are dropped or translated.
+set -euo pipefail
+native="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
+T="$native/build/cache/toolchain"
+SDK="${CUDA_MAC_SDK:-$(xcrun --sdk macosx --show-sdk-path)}"
+args=() arch=0
+while (($#)); do
+  a="$1"; shift
+  case "$a" in
+    --expt-relaxed-constexpr|--expt-extended-lambda|-lineinfo|--generate-line-info|\
+    --use_fast_math|-use_fast_math|-Wno-deprecated-gpu-targets|--Werror=*|\
+    --diag-suppress=*|--diag_suppress=*|-Xcudafe=*|-Xfatbin=*|-Xnvlink=*|-Xptxas=*|\
+    --threads=*|-t=*|-gencode=*|--gpu-architecture=*|-arch=*|-code=*|-ccbin=*|\
+    --keep|-fno-gpu-rdc=*)
+      ;;
+    -Xcudafe|-Xfatbin|-Xnvlink|-Xptxas|--threads|-t|-gencode|-arch|-code|-ccbin|--diag-suppress|--diag_suppress)
+      shift ;; # option with a separate value
+    -Xcompiler|--compiler-options)
+      IFS=, read -r -a host <<<"$1"; shift; args+=("${host[@]}") ;;
+    -Xcompiler=*|--compiler-options=*)
+      IFS=, read -r -a host <<<"${a#*=}"; args+=("${host[@]}") ;;
+    --cuda-gpu-arch=*|--offload-arch=*) arch=1; args+=("$a") ;;
+    *) args+=("$a") ;;
+  esac
+done
+# -nostdinc++ also drops Clang's cuda_wrappers (device placement new, <cmath>,
+# <complex>); restore them ahead of the SDK libc++ they #include_next.
+fixed=(--no-default-config -nostdinc++
+  -isystem "$T/clang21/lib/clang/21/include/cuda_wrappers"
+  -isystem "$SDK/usr/include/c++/v1" -isysroot "$SDK"
+  --cuda-path="$T/cudapath" --no-offload-new-driver -D_ALLOW_UNSUPPORTED_LIBCPP
+  -D_LIBCUDACXX_STRING_H_HAS_CONST_OVERLOADS -D_LIBCUDACXX_WCHAR_H_HAS_CONST_OVERLOADS
+  -Wno-unknown-cuda-version -Wno-unused-command-line-argument -Xclang -target-sdk-version=12.8
+  -Wno-invalid-specialization # CuTe specializes std::is_reference; Apple libc++ forbids it
+  -fclang-abi-compat=17 # AppleClang (CPU libraries) mangles templates the pre-Clang-18 way
+  # nvcc's version macros, as CUTLASS's own CMake defines them for Clang: CUTLASS
+  # gates its sm80 tensor-core MMA on them, and without them compiles a stub.
+  -D__CUDACC_VER_MAJOR__=12 -D__CUDACC_VER_MINOR__=8 -D__CUDACC_VER_BUILD__=93)
+if ((arch == 0)); then fixed+=(--cuda-gpu-arch=sm_86); fi
+exec "$T/clang21/bin/clang++" "${fixed[@]}" ${args[@]+"${args[@]}"}

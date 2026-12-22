@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.log
+.venv/
+# Build output, toolchain, PyTorch trees and wheels (native/build/cache may be a link to another volume)
+native/build/
+*.whl
+# CIFAR-10 download
+training/images/

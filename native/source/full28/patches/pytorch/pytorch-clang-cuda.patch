@@ -1,0 +1,13 @@
+--- a/cmake/public/cuda.cmake
++++ b/cmake/public/cuda.cmake
+@@ -60,7 +60,9 @@
+ 
+ cmake_policy(POP)
+ 
+-if(NOT CMAKE_CUDA_COMPILER_VERSION VERSION_EQUAL CUDAToolkit_VERSION)
++# Clang reports its own version as the CUDA compiler version; the toolkit
++# version (12.8) comes from nvcc --version / version.json instead.
++if(NOT CMAKE_CUDA_COMPILER_ID STREQUAL "Clang" AND NOT CMAKE_CUDA_COMPILER_VERSION VERSION_EQUAL CUDAToolkit_VERSION)
+   message(FATAL_ERROR "Found two conflicting CUDA versions:\n"
+                       "V${CMAKE_CUDA_COMPILER_VERSION} in '${CUDA_INCLUDE_DIRS}' and\n"
+                       "V${CUDAToolkit_VERSION} in '${CUDAToolkit_INCLUDE_DIRS}'")

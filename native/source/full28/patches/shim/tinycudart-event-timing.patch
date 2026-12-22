@@ -1,0 +1,20 @@
+--- a/vendor/macuda/cuda-shim/libtinycudart/cudart_api.c	2026-12-20 08:32:04
++++ b/vendor/macuda/cuda-shim/libtinycudart/cudart_api.c	2026-12-20 08:33:02
+@@ -135,9 +135,14 @@
+ cudaError_t cudaStreamDestroy(cudaStream_t s) { return (uintptr_t)s > 2 ? S(tinynv_stream_destroy((tinynv_stream_t)s)) : E(cudaSuccess); }
+ cudaError_t cudaStreamSynchronize(cudaStream_t s) { if (tinycudart_capturing_nv(st(s))) return tinycudart_capture_refuse(); double _t0=tinycudart_now_ns(); cudaError_t _r; { tinycudart_count_sync(); TRACE("streamSynchronize %p", (void *)s); if (!tinynv_stream_needs_wait(st(s))) { tinycudart_count_sync_flushed(); _r=S(tinynv_stream_flush(st(s))); } else _r=S(tinynv_stream_sync(st(s))); } tinycudart_time_api(3, tinycudart_now_ns()-_t0); return _r; }
+ cudaError_t cudaStreamWaitEvent(cudaStream_t s, cudaEvent_t e, unsigned flags) { if (tinycudart_capture_wait(st(s), e)) return E(cudaSuccess); double _t0=tinycudart_now_ns(); cudaError_t _r; { (void)flags; _r=S(tinynv_stream_wait_event(st(s), (tinynv_event_t)e)); } tinycudart_time_api(5, tinycudart_now_ns()-_t0); return _r; }
+-cudaError_t cudaEventCreateWithFlags(cudaEvent_t *e, unsigned flags) { (void)flags; tinynv_event_t t = NULL; tinynv_status_t r = tinynv_event_create(tinycudart_device(), &t); *e = (cudaEvent_t)t; return S(r); }
+-cudaError_t cudaEventDestroy(cudaEvent_t e) { (void)e; return E(cudaSuccess); } // the contract has no event destroy; a timeline value is a few bytes, kept for the process lifetime
+-cudaError_t cudaEventRecord(cudaEvent_t e, cudaStream_t s) { if (tinycudart_capture_event_record(e, st(s))) return E(cudaSuccess); double _t0=tinycudart_now_ns(); cudaError_t _r; { _r=S(tinynv_event_record((tinynv_event_t)e, st(s))); } tinycudart_time_api(4, tinycudart_now_ns()-_t0); return _r; }
++// LocalLLM: timed events (no cudaEventDisableTiming) get a GPU timestamp at each record (timing.cu).
++// Weak no-op defaults keep the shim linkable on its own (link_smoke); timing.cu overrides them.
++__attribute__((weak)) cudaError_t tinycudart_timing_created(cudaEvent_t e, unsigned flags) { (void)e; (void)flags; return cudaSuccess; }
++__attribute__((weak)) void tinycudart_timing_record(cudaEvent_t e, cudaStream_t s) { (void)e; (void)s; }
++__attribute__((weak)) void tinycudart_timing_destroy(cudaEvent_t e) { (void)e; }
++cudaError_t cudaEventCreateWithFlags(cudaEvent_t *e, unsigned flags) { tinynv_event_t t = NULL; tinynv_status_t r = tinynv_event_create(tinycudart_device(), &t); *e = (cudaEvent_t)t; if (r == TINYNV_OK) tinycudart_timing_created(*e, flags); return S(r); }
++cudaError_t cudaEventDestroy(cudaEvent_t e) { tinycudart_timing_destroy(e); return E(cudaSuccess); } // the contract has no event destroy; a timeline value is a few bytes, kept for the process lifetime
++cudaError_t cudaEventRecord(cudaEvent_t e, cudaStream_t s) { if (tinycudart_capture_event_record(e, st(s))) return E(cudaSuccess); tinycudart_timing_record(e, s); double _t0=tinycudart_now_ns(); cudaError_t _r; { _r=S(tinynv_event_record((tinynv_event_t)e, st(s))); } tinycudart_time_api(4, tinycudart_now_ns()-_t0); return _r; }
+ cudaError_t cudaEventSynchronize(cudaEvent_t e) { tinycudart_capture_note("cudaEventSynchronize"); double _t0=tinycudart_now_ns(); cudaError_t _r; { tinycudart_count_sync(); TRACE("eventSynchronize %p", (void *)e); _r=S(tinynv_event_sync((tinynv_event_t)e)); } tinycudart_time_api(6, tinycudart_now_ns()-_t0); return _r; }
+ cudaError_t cudaEventQuery(cudaEvent_t e) {
+   if (!e) return E(cudaErrorInvalidValue);

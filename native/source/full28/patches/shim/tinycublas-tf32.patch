@@ -1,0 +1,27 @@
+--- a/vendor/macuda/cuda-shim/libtinycublas/cublas.c
++++ b/vendor/macuda/cuda-shim/libtinycublas/cublas.c
+@@ -212,10 +212,14 @@
+   }
+   return CUBLAS_STATUS_SUCCESS;
+ }
++
++// FP32 runs on TF32 tensor cores only when the caller allows reduced precision
++// (PyTorch: torch.backends.cuda.matmul.allow_tf32), as cuBLAS does.
++static int tf32_ok(const struct tinyblas_handle* h){ return h && (h->math_mode & 0xF) == CUBLAS_TF32_TENSOR_OP_MATH; }
+ 
+ static cublasStatus_t launch_gemm(struct tinyblas_handle* h, cublasOperation_t opA, cublasOperation_t opB,
+     int m,int n,int k, float alpha, const void*A,int lda, const void*B,int ldb, float beta, void*C,int ldc, int in_dtype, int out_dtype){
+-  if ((in_dtype==1 || in_dtype==0) && tc_enabled() && (in_dtype==0 ? tinycublas_gemm_tf32_kernel() : tinycublas_gemm_tc_kernel()))
++  if ((in_dtype==1 || (in_dtype==0 && tf32_ok(h))) && tc_enabled() && (in_dtype==0 ? tinycublas_gemm_tf32_kernel() : tinycublas_gemm_tc_kernel()))
+     return launch_gemm_tc(h, opA,opB, m,n,k, alpha, A,lda,0, B,ldb,0, beta, C,ldc,0, 1, in_dtype, out_dtype);
+   // bf16 (2026-09-21): the vectorised tensor-core kernels when the shape allows them, as f16 does; the scalar kernel
+   // below only for a shape they refuse. This used to take the scalar kernel always, which held a bf16 Qwen2.5-3B prompt
+@@ -274,7 +278,7 @@
+   (void)algo; int in, out; if (gemm_contract(At, Bt, Ct, ct, &in, &out)) return CUBLAS_STATUS_NOT_SUPPORTED;
+   float al=cublas_scalar(alpha,ct), be=cublas_scalar(beta,ct);
+   int esz = in==0?4:2, osz = out==0?4:2;   // A/B stride in input elements, C stride in output elements
+-  if ((in==1 || in==0) && tc_enabled() && (in==0 ? tinycublas_gemm_tf32_kernel() : tinycublas_gemm_tc_kernel()))
++  if ((in==1 || (in==0 && tf32_ok((struct tinyblas_handle*)h))) && tc_enabled() && (in==0 ? tinycublas_gemm_tf32_kernel() : tinycublas_gemm_tc_kernel()))
+     return launch_gemm_tc((struct tinyblas_handle*)h, ta,tb, m,n,k, al, A,lda,sA, B,ldb,sB, be, C,ldc,sC, batch, in, out);
+   if (in==2 && tc_enabled()) {   // bf16: one batched launch on the vectorised kernels when they take it, as f16
+     cublasStatus_t st = launch_gemm_tc((struct tinyblas_handle*)h, ta,tb, m,n,k, al, A,lda,sA, B,ldb,sB, be, C,ldc,sC, batch, in, out);

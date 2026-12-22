@@ -1,0 +1,110 @@
+{
+  "busybox-static.deb": [
+    "https://deb.debian.org/debian/pool/main/b/busybox/busybox-static_1.35.0-4+deb12u1+b1_amd64.deb",
+    "3d3fdbe91d4660c873e14b092c213fe81c1da6362daa236eb25d0171eb108744"
+  ],
+  "cpp-12.deb": [
+    "https://deb.debian.org/debian/pool/main/g/gcc-12/cpp-12_12.2.0-14+deb12u1_amd64.deb",
+    "fedbb98e877adde83c983c6071537ea25ac52b277ac6e4637d85025949ca1454"
+  ],
+  "g++-12.deb": [
+    "https://deb.debian.org/debian/pool/main/g/gcc-12/g++-12_12.2.0-14+deb12u1_amd64.deb",
+    "68b182badae4ace7d472f1393c559d3532a95a2d70817498b10bb481d2627251"
+  ],
+  "gcc-12.deb": [
+    "https://deb.debian.org/debian/pool/main/g/gcc-12/gcc-12_12.2.0-14+deb12u1_amd64.deb",
+    "b46f33cc2ec245e435e043807038cecf4b201ef004800e9dfc1455240360e49d"
+  ],
+  "libatomic1.deb": [
+    "https://deb.debian.org/debian/pool/main/g/gcc-12/libatomic1_12.2.0-14+deb12u1_amd64.deb",
+    "fbd4e154a6b444229ea002cc209df099209c0adc09102e5fd21239a3d2b55e2d"
+  ],
+  "libgcc-12-dev.deb": [
+    "https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-12-dev_12.2.0-14+deb12u1_amd64.deb",
+    "d720259380a84f2ffc6fe516eff5cbe9c8a005138e8d6a5748747ba4b3404a82"
+  ],
+  "libgcc-s1.deb": [
+    "https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-s1_12.2.0-14+deb12u1_amd64.deb",
+    "3016e62cb4b7cd8038822870601f5ed131befe942774d0f745622cc77d8a88f7"
+  ],
+  "libgomp1.deb": [
+    "https://deb.debian.org/debian/pool/main/g/gcc-12/libgomp1_12.2.0-14+deb12u1_amd64.deb",
+    "48fec46bda7f5b1638b9e959889bfbc20491247d402d120bb152687eb48143d7"
+  ],
+  "libstdc++-12-dev.deb": [
+    "https://deb.debian.org/debian/pool/main/g/gcc-12/libstdc++-12-dev_12.2.0-14+deb12u1_amd64.deb",
+    "d28def6c23630432b57cb38a4c2fd67a79d4e0484027386ca6e8d6005c3d7a73"
+  ],
+  "libstdc++6.deb": [
+    "https://deb.debian.org/debian/pool/main/g/gcc-12/libstdc++6_12.2.0-14+deb12u1_amd64.deb",
+    "5cd3171216d4ab0fc911cfe9c35509bf2dd8f47761c43b7f6a4296701551a24d"
+  ],
+  "libc6.deb": [
+    "https://deb.debian.org/debian/pool/main/g/glibc/libc6_2.36-9+deb12u14_amd64.deb",
+    "ba4f88f73dbc3ae9055f3c20f4523bfdbaf1ad13ff95e258924f77d20b4fbedf"
+  ],
+  "libc6-dev.deb": [
+    "https://deb.debian.org/debian/pool/main/g/glibc/libc6-dev_2.36-9+deb12u14_amd64.deb",
+    "0218fc2befcd784c1b0c6292c0a137ce89fad054efaa579ad083bee0f2c01aae"
+  ],
+  "libgmp10.deb": [
+    "https://deb.debian.org/debian/pool/main/g/gmp/libgmp10_6.2.1+dfsg1-1.1_amd64.deb",
+    "187aedef2ed763f425c1e523753b9719677633c7eede660401739e9c893482bd"
+  ],
+  "libisl23.deb": [
+    "https://deb.debian.org/debian/pool/main/i/isl/libisl23_0.25-1.1_amd64.deb",
+    "ebff0b2f8b220c74224197523019366e97ee4770d464bebc48e4865114e4da0e"
+  ],
+  "libzstd1.deb": [
+    "https://deb.debian.org/debian/pool/main/libz/libzstd/libzstd1_1.5.4+dfsg2-5_amd64.deb",
+    "6315b5ac38b724a710fb96bf1042019398cb656718b1522279a5185ed39318fa"
+  ],
+  "linux-libc-dev.deb": [
+    "https://deb.debian.org/debian/pool/main/l/linux/linux-libc-dev_6.1.176-1_amd64.deb",
+    "8bb258735b9dffbb111da778ebdd024750878e435ffd9dfcadcb6762ede6b4cf"
+  ],
+  "linux-image-6.1.0-50-cloud-amd64.deb": [
+    "https://deb.debian.org/debian/pool/main/l/linux-signed-amd64/linux-image-6.1.0-50-cloud-amd64_6.1.176-1_amd64.deb",
+    "efe19f605b6f54a8352e68d85a629abb2d30b72a085faef603a9152590baa791"
+  ],
+  "libmpc3.deb": [
+    "https://deb.debian.org/debian/pool/main/m/mpclib3/libmpc3_1.3.1-1_amd64.deb",
+    "d7f79544790e44f9b0c8cb9034a18c58d37f8702a15f32539050718679e52f80"
+  ],
+  "libmpfr6.deb": [
+    "https://deb.debian.org/debian/pool/main/m/mpfr4/libmpfr6_4.2.0-1_amd64.deb",
+    "37b7a2b4e78890b6a074777f27b96c84f58e81558ba08410c2b6c0ca4a4ad77b"
+  ],
+  "libtinfo6.deb": [
+    "https://deb.debian.org/debian/pool/main/n/ncurses/libtinfo6_6.4-4_amd64.deb",
+    "072d908f38f51090ca28ca5afa3b46b2957dc61fe35094c0b851426859a49a51"
+  ],
+  "zlib1g.deb": [
+    "https://deb.debian.org/debian/pool/main/z/zlib/zlib1g_1.2.13.dfsg-1_amd64.deb",
+    "d7dd1d1411fedf27f5e27650a6eff20ef294077b568f4c8c5e51466dc7c08ce4"
+  ],
+  "cuda_cccl.tar.xz": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cccl/linux-x86_64/cuda_cccl-linux-x86_64-13.0.85-archive.tar.xz",
+    "ed845eae8c1767706b6ee91e40c608a03f6f633551a849b63f7346d32d73ee60"
+  ],
+  "cuda_crt.tar.xz": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/cuda_crt/linux-x86_64/cuda_crt-linux-x86_64-13.0.88-archive.tar.xz",
+    "5a3279a049ffc1cdb951c44cb95206acfdde9e9ae5e87825fc18d7e4a6878bb0"
+  ],
+  "cuda_cudart.tar.xz": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/linux-x86_64/cuda_cudart-linux-x86_64-13.0.96-archive.tar.xz",
+    "25b8071951baba827be1580b841d363464f6ee6c39f48d33a81646f90cc95ed1"
+  ],
+  "cuda_cuobjdump.tar.xz": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cuobjdump/linux-x86_64/cuda_cuobjdump-linux-x86_64-13.0.85-archive.tar.xz",
+    "bd624dcb2089842add8f293efab1d21aa076c98b36d8dcb64347fe08fb03315d"
+  ],
+  "cuda_nvcc.tar.xz": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/cuda_nvcc/linux-x86_64/cuda_nvcc-linux-x86_64-13.0.88-archive.tar.xz",
+    "48e35be3cfbf4b4fbc16828eaec8a7048ee789403049dc409f7b643d6259cf7a"
+  ],
+  "libnvvm.tar.xz": [
+    "https://developer.download.nvidia.com/compute/cuda/redist/libnvvm/linux-x86_64/libnvvm-linux-x86_64-13.0.88-archive.tar.xz",
+    "17ef1665b63670887eeba7d908da5669fa8c66bb73b5b4c1367f49929c086353"
+  ]
+}

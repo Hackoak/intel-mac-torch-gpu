@@ -1,0 +1,39 @@
+diff --color -ru a/aten/src/ATen/native/cuda/GroupMM.cu b/aten/src/ATen/native/cuda/GroupMM.cu
+--- a/aten/src/ATen/native/cuda/GroupMM.cu	2026-12-19 19:39:22
++++ b/aten/src/ATen/native/cuda/GroupMM.cu	2026-12-19 19:39:22
+@@ -15,7 +15,8 @@
+ // Determine if the architecture supports rowwise scaled mm
+ // Currently failing on windows with:
+ // https://github.com/NVIDIA/cutlass/issues/1571
+-#if !defined(USE_ROCM) && !defined(_WIN32) && defined(CUDA_VERSION) && \
++// macOS (Clang CUDA, sm_86): Hopper CUTLASS kernels are not built.
++#if !defined(USE_ROCM) && !defined(_WIN32) && !defined(__APPLE__) && defined(CUDA_VERSION) && \
+     CUDA_VERSION >= 12000
+ 
+ #define BUILD_GG_KERNEL
+diff --color -ru a/aten/src/ATen/native/cuda/RowwiseScaledMM.cu b/aten/src/ATen/native/cuda/RowwiseScaledMM.cu
+--- a/aten/src/ATen/native/cuda/RowwiseScaledMM.cu	2026-12-19 19:39:22
++++ b/aten/src/ATen/native/cuda/RowwiseScaledMM.cu	2026-12-19 19:39:22
+@@ -13,7 +13,8 @@
+ // Determine if the architecture supports rowwise scaled mm
+ // Currently failing on windows with:
+ // https://github.com/NVIDIA/cutlass/issues/1571
+-#if !defined(USE_ROCM) && !defined(_WIN32) && defined(CUDA_VERSION) && CUDA_VERSION >= 12000
++// macOS (Clang CUDA, sm_86): Hopper CUTLASS kernels are not built.
++#if !defined(USE_ROCM) && !defined(_WIN32) && !defined(__APPLE__) && defined(CUDA_VERSION) && CUDA_VERSION >= 12000
+ 
+ #define BUILD_ROWWISE_FP8_KERNEL
+ #endif
+diff --color -ru a/aten/src/ATen/native/cuda/ScaledGroupMM.cu b/aten/src/ATen/native/cuda/ScaledGroupMM.cu
+--- a/aten/src/ATen/native/cuda/ScaledGroupMM.cu	2026-12-19 19:39:22
++++ b/aten/src/ATen/native/cuda/ScaledGroupMM.cu	2026-12-19 19:39:22
+@@ -14,7 +14,8 @@
+ // Determine if the architecture supports rowwise scaled mm
+ // Currently failing on windows with:
+ // https://github.com/NVIDIA/cutlass/issues/1571
+-#if !defined(USE_ROCM) && !defined(_WIN32) && defined(CUDA_VERSION) && \
++// macOS (Clang CUDA, sm_86): Hopper CUTLASS kernels are not built.
++#if !defined(USE_ROCM) && !defined(_WIN32) && !defined(__APPLE__) && defined(CUDA_VERSION) && \
+     CUDA_VERSION >= 12000
+ 
+ #define BUILD_ROWWISE_FP8_KERNEL

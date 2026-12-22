@@ -1,0 +1,13 @@
+--- a/cmake/Dependencies.cmake	2026-12-19 22:44:58
++++ b/cmake/Dependencies.cmake	2026-12-19 22:44:58
+@@ -978,6 +978,10 @@
+ endif()
+ if(NOT nvtx3_dir)
+   find_path(nvtx3_dir NAMES nvtx3 PATHS "${PROJECT_SOURCE_DIR}/third_party/NVTX/c/include" NO_DEFAULT_PATH)
++endif()
++# Add the shipped headers on every configure, not only the first: nvtx3_dir is
++# cached, so the original placement dropped this include on re-configure.
++if(nvtx3_dir AND NOT nvtx3_FOUND)
+   target_include_directories(CUDA::nvtx3 INTERFACE "${nvtx3_dir}")
+ endif()
+ 

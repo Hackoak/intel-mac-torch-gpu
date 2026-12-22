@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to each build. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); builds are numbered (the wheel's build tag is `<n>tinydnn`) rather than semantically versioned.
+
+Only build 28 and later are distributed. Earlier builds are documented for reference; their wheels contain paths from the build machine.
+
+The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
+
+## [8]
+
+First clean TinyDNN wheel.
+
+### Added
+
+- Clean, reproducible build tree separate from the earlier PyTorch builds.
+
+[8]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-8

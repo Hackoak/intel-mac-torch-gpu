@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+exec "${PYTHON:-$here/../.venv/bin/python}" "$here/compile.py" "$@"

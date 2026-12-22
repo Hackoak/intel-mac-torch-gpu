@@ -1,0 +1,21 @@
+--- a/aten/src/ATen/cuda/detail/LazyNVRTC.cpp	2026-12-20 06:54:49
++++ b/aten/src/ATen/cuda/detail/LazyNVRTC.cpp	2026-12-20 06:54:49
+@@ -12,6 +12,9 @@
+ at::DynamicLibrary& getCUDALibrary() {
+ #if defined(_WIN32)
+   static at::DynamicLibrary lib("nvcuda.dll");
++#elif defined(__APPLE__)
++  // macOS TinyGPU build: the driver API stand-in ships in torch/lib.
++  static at::DynamicLibrary lib("@rpath/libcuda.1.dylib");
+ #else
+   static at::DynamicLibrary lib("libcuda.so.1");
+ #endif
+@@ -62,6 +65,8 @@
+ static std::string getLibName() {
+ #if defined(_WIN32)
+   return std::string("nvrtc64_") + getLibVersion() + "_0.dll";
++#elif defined(__APPLE__)
++  return std::string("@rpath/libnvrtc.") + getLibVersion() + ".dylib";
+ #else
+   return std::string("libnvrtc.so.") + getLibVersion();
+ #endif

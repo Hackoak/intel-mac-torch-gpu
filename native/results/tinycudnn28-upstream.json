@@ -1,0 +1,188 @@
+{
+  "scope": "Mach-O cuDNN imports in 14 separately compiled PyTorch 2.8 objects. Resolved by name against the installed experimental library. No global vendor backend was enabled.",
+  "dylib_sha256": "674dbfeb3e88a65a8c51ca82c4b7958e43bbd1bfcfe65bfac9495669d2132456",
+  "resolved": 81,
+  "objects": {
+    "Conv_v8": {
+      "required": [
+        "cudnnBackendCreateDescriptor",
+        "cudnnBackendDestroyDescriptor",
+        "cudnnBackendExecute",
+        "cudnnBackendFinalize",
+        "cudnnBackendGetAttribute",
+        "cudnnBackendSetAttribute",
+        "cudnnGetErrorString",
+        "cudnnGetLastErrorString",
+        "cudnnGetStream",
+        "cudnnGetVersion"
+      ],
+      "missing": []
+    },
+    "Conv_v7": {
+      "required": [
+        "cudnnConvolutionBackwardData",
+        "cudnnConvolutionBackwardFilter",
+        "cudnnConvolutionBiasActivationForward",
+        "cudnnConvolutionForward",
+        "cudnnCreateActivationDescriptor",
+        "cudnnCreateConvolutionDescriptor",
+        "cudnnDestroyActivationDescriptor",
+        "cudnnDestroyConvolutionDescriptor",
+        "cudnnDestroyFilterDescriptor",
+        "cudnnDestroyTensorDescriptor",
+        "cudnnFindConvolutionBackwardDataAlgorithmEx",
+        "cudnnFindConvolutionBackwardFilterAlgorithmEx",
+        "cudnnFindConvolutionForwardAlgorithmEx",
+        "cudnnGetConvolutionBackwardDataAlgorithm_v7",
+        "cudnnGetConvolutionBackwardDataWorkspaceSize",
+        "cudnnGetConvolutionBackwardFilterAlgorithm_v7",
+        "cudnnGetConvolutionBackwardFilterWorkspaceSize",
+        "cudnnGetConvolutionForwardAlgorithm_v7",
+        "cudnnGetConvolutionForwardWorkspaceSize",
+        "cudnnGetErrorString",
+        "cudnnSetActivationDescriptor",
+        "cudnnSetConvolutionGroupCount",
+        "cudnnSetConvolutionMathType",
+        "cudnnSetConvolutionNdDescriptor"
+      ],
+      "missing": []
+    },
+    "RNN": {
+      "required": [
+        "cudnnCreateDropoutDescriptor",
+        "cudnnCreateRNNDescriptor",
+        "cudnnCreateTensorDescriptor",
+        "cudnnDestroyDropoutDescriptor",
+        "cudnnDestroyRNNDataDescriptor",
+        "cudnnDestroyRNNDescriptor",
+        "cudnnDestroyTensorDescriptor",
+        "cudnnDropoutGetStatesSize",
+        "cudnnGetErrorString",
+        "cudnnGetRNNTempSpaceSizes",
+        "cudnnGetRNNWeightParams",
+        "cudnnGetRNNWeightSpaceSize",
+        "cudnnGetTensorNdDescriptor",
+        "cudnnRNNBackwardData_v8",
+        "cudnnRNNBackwardWeights_v8",
+        "cudnnRNNForward",
+        "cudnnRestoreDropoutDescriptor",
+        "cudnnSetDropoutDescriptor",
+        "cudnnSetRNNDescriptor_v8"
+      ],
+      "missing": []
+    },
+    "LossCTC": {
+      "required": [
+        "cudnnCTCLoss",
+        "cudnnCTCLoss_v8",
+        "cudnnCreateCTCLossDescriptor",
+        "cudnnDestroyCTCLossDescriptor",
+        "cudnnDestroyTensorDescriptor",
+        "cudnnGetCTCLossWorkspaceSize",
+        "cudnnGetCTCLossWorkspaceSize_v8",
+        "cudnnGetErrorString",
+        "cudnnSetCTCLossDescriptorEx",
+        "cudnnSetCTCLossDescriptor_v9"
+      ],
+      "missing": []
+    },
+    "BatchNorm": {
+      "required": [
+        "cudnnBatchNormalizationBackwardEx",
+        "cudnnBatchNormalizationForwardInference",
+        "cudnnBatchNormalizationForwardTrainingEx",
+        "cudnnDestroyTensorDescriptor",
+        "cudnnGetBatchNormalizationBackwardExWorkspaceSize",
+        "cudnnGetBatchNormalizationForwardTrainingExWorkspaceSize",
+        "cudnnGetBatchNormalizationTrainingExReserveSpaceSize",
+        "cudnnGetErrorString"
+      ],
+      "missing": []
+    },
+    "GridSampler": {
+      "required": [
+        "cudnnCreateSpatialTransformerDescriptor",
+        "cudnnDestroySpatialTransformerDescriptor",
+        "cudnnDestroyTensorDescriptor",
+        "cudnnGetErrorString",
+        "cudnnSetSpatialTransformerNdDescriptor",
+        "cudnnSpatialTfSamplerBackward",
+        "cudnnSpatialTfSamplerForward"
+      ],
+      "missing": []
+    },
+    "AffineGridGenerator": {
+      "required": [
+        "cudnnCreateSpatialTransformerDescriptor",
+        "cudnnDestroySpatialTransformerDescriptor",
+        "cudnnGetErrorString",
+        "cudnnSetSpatialTransformerNdDescriptor",
+        "cudnnSpatialTfGridGeneratorBackward",
+        "cudnnSpatialTfGridGeneratorForward"
+      ],
+      "missing": []
+    },
+    "MHA": {
+      "required": [
+        "cudnnBackendCreateDescriptor",
+        "cudnnBackendDestroyDescriptor",
+        "cudnnBackendExecute",
+        "cudnnBackendFinalize",
+        "cudnnBackendGetAttribute",
+        "cudnnBackendSetAttribute",
+        "cudnnGetErrorString",
+        "cudnnGetLastErrorString",
+        "cudnnGetStream",
+        "cudnnGetVersion"
+      ],
+      "missing": []
+    },
+    "Descriptors": {
+      "required": [
+        "cudnnCreateFilterDescriptor",
+        "cudnnCreateRNNDataDescriptor",
+        "cudnnCreateTensorDescriptor",
+        "cudnnDestroyFilterDescriptor",
+        "cudnnDestroyRNNDataDescriptor",
+        "cudnnDestroyTensorDescriptor",
+        "cudnnGetErrorString",
+        "cudnnGetFilterNdDescriptor",
+        "cudnnGetTensorNdDescriptor",
+        "cudnnSetFilterNdDescriptor",
+        "cudnnSetRNNDataDescriptor",
+        "cudnnSetTensorNdDescriptor"
+      ],
+      "missing": []
+    },
+    "Handle": {
+      "required": [
+        "cudnnCreate",
+        "cudnnGetErrorString",
+        "cudnnSetStream"
+      ],
+      "missing": []
+    },
+    "Types": {
+      "required": [],
+      "missing": []
+    },
+    "AutocastRNN": {
+      "required": [],
+      "missing": []
+    },
+    "CUDAHooks": {
+      "required": [
+        "cudnnGetCudartVersion",
+        "cudnnGetVersion"
+      ],
+      "missing": []
+    },
+    "PythonBindings": {
+      "required": [
+        "cudnnGetProperty",
+        "cudnnGetVersion"
+      ],
+      "missing": []
+    }
+  }
+}

@@ -1,0 +1,41 @@
+#!/bin/bash
+# nvcc for macOS: answers --version (CMake toolkit discovery, cpp_extension's
+# CUDA version check) and compiles by translating nvcc options for clang-cuda
+# (Clang 21 host + NVPTX, VM ptxas). Covers what torch.utils.cpp_extension
+# and simple nvcc command lines use; nvcc-only options clang-cuda does not
+# know are dropped there.
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+for a in "$@"; do
+  if [[ "$a" == --version || "$a" == -V ]]; then
+    cat <<'V'
+nvcc-compatible wrapper (LocalLLM): Clang 21 CUDA with ptxas in a local compiler VM, not NVIDIA nvcc
+Cuda compilation tools, release 12.8, V12.8.93
+V
+    exit 0
+  fi
+done
+args=() archs=()
+add_arch() { # compute_86 / sm_86 / 86 -> sm_86 (any spelling inside -gencode)
+  local s="$1" n
+  n="$(sed -nE 's/.*(sm|compute)_([0-9]+)[a-z]?.*/\2/p' <<<"$s" | head -1)"
+  [[ -n "$n" ]] && archs+=("sm_$n")
+}
+while (($#)); do
+  a="$1"; shift
+  case "$a" in
+    --generate-dependencies-with-compile|-MD) args+=(-MD) ;;
+    --dependency-output|-MF) args+=(-MF "$1"); shift ;;
+    -x) if [[ "$1" == cu ]]; then args+=(-x cuda); else args+=(-x "$1"); fi; shift ;;
+    -gencode) add_arch "$1"; shift ;;
+    -gencode=*|--generate-code=*) add_arch "${a#*=}" ;;
+    -arch|--gpu-architecture) add_arch "$1"; shift ;;
+    -arch=*|--gpu-architecture=*) add_arch "${a#*=}" ;;
+    *) args+=("$a") ;;
+  esac
+done
+# One architecture per build: the GPU here is sm_86; keep the newest request.
+if ((${#archs[@]})); then
+  args+=("--cuda-gpu-arch=$(printf '%s\n' "${archs[@]}" | sort -t_ -k2 -n | tail -1)")
+fi
+exec "$here/clang-cuda" ${args[@]+"${args[@]}"}

@@ -1,0 +1,30 @@
+--- a/aten/src/ATen/native/cuda/UnarySpecialOpsKernel.cu	2026-12-19 19:49:58
++++ b/aten/src/ATen/native/cuda/UnarySpecialOpsKernel.cu	2026-12-19 19:49:58
+@@ -10,6 +10,7 @@
+ #include <ATen/native/TensorIterator.h>
+ #include <ATen/native/cuda/JitLoops.cuh>
+ #include <ATen/native/cuda/Loops.cuh>
++#include <ATen/OpMathType.h>
+ #include <ATen/native/cuda/Math.cuh>
+ #include <ATen/native/cuda/jit_utils.h>
+ #include <ATen/NumericUtils.h>
+@@ -96,7 +97,8 @@
+   #else
+     AT_DISPATCH_FLOATING_TYPES_AND2(ScalarType::Half, ScalarType::BFloat16, iter.common_dtype(), "i1_cuda", [&]() {
+       gpu_kernel(iter, []GPU_LAMBDA(scalar_t a) -> scalar_t {
+-        return calc_i1(a);
++        // Half/BFloat16 coefficient tables do not exist; compute in opmath (macOS: no jiterator).
++        return static_cast<scalar_t>(calc_i1(static_cast<at::opmath_type<scalar_t>>(a)));
+       });
+     });
+   #endif // AT_USE_JITERATOR()
+@@ -114,7 +116,8 @@
+   #else
+     AT_DISPATCH_FLOATING_TYPES_AND2(ScalarType::Half, ScalarType::BFloat16, iter.common_dtype(), "i1e_cuda", [&]() {
+       gpu_kernel(iter, []GPU_LAMBDA(scalar_t a) -> scalar_t {
+-        return calc_i1e(a);
++        // Half/BFloat16 coefficient tables do not exist; compute in opmath (macOS: no jiterator).
++        return static_cast<scalar_t>(calc_i1e(static_cast<at::opmath_type<scalar_t>>(a)));
+       });
+     });
+   #endif

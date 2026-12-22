@@ -1,0 +1,16 @@
+#!/bin/bash
+# fatbinary for Clang's CUDA driver on macOS. libtinycudart registers the first
+# sm_86 ELF it finds in the embedded blob, so the "fat binary" is the cubin.
+# Clang calls: fatbinary -64 --create OUT --image=profile=sm_86,file=X.cubin [--image=profile=compute_86,file=X.ptx]
+set -euo pipefail
+out= cubin=
+for a in "$@"; do
+  case "$a" in
+    --create=*) out="${a#--create=}" ;;
+    --image=profile=sm_86,file=*|--image3=kind=elf,sm=86,file=*) cubin="${a##*file=}" ;;
+  esac
+done
+prev=
+for a in "$@"; do [[ "$prev" == --create ]] && out="$a"; prev="$a"; done
+[[ -n "$out" && -f "$cubin" ]] || { echo "fatbinary wrapper: need --create OUT and an sm_86 image: $*" >&2; exit 2; }
+cp "$cubin" "$out"

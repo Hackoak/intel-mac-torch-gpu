@@ -1,0 +1,29 @@
+#!/bin/bash
+# ptxas for Clang's CUDA driver on macOS: assembles PTX to an sm_86 cubin with
+# NVIDIA ptxas inside the local compiler VM (native/cuda/ptxas.py).
+# Clang calls: ptxas -m64 -O3 [-g] --gpu-name sm_NN --output-file OUT IN.s
+set -euo pipefail
+native="$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)"
+out= in= arch=
+while (($#)); do
+  case "$1" in
+    --output-file|-o) out="$2"; shift 2 ;;
+    --gpu-name|-arch) arch="$2"; shift 2 ;;
+    --version) echo "ptxas wrapper: Cuda compilation tools, release 12.8, V12.8.93 (VM ptxas)"; exit 0 ;;
+    -*) shift ;; # -m64, -O3, -g, -v, -c: the VM always uses -O3
+    *) in="$1"; shift ;;
+  esac
+done
+[[ "$arch" =~ ^sm_[0-9]+$ && -n "$out" && -f "$in" ]] || { echo "ptxas wrapper: need --gpu-name sm_NN, --output-file and an input" >&2; exit 2; }
+# PTXAS_DAEMON=1 (set by NVRTC and the driver's PTX JIT, tinyjit.h): one long-lived guest serves the job, so a
+# compile costs a fraction of a second rather than a VM boot (native/cuda/ptxasd.py). Builds keep the batch path.
+if [[ "${PTXAS_DAEMON:-}" == 1 ]]; then
+  exec "$native/.venv/bin/python" -I "$native/cuda/ptxasd.py" compile --arch "$arch" "$in" "$out"
+fi
+work="$(mktemp -d "${TMPDIR:-/tmp}/ptxas.XXXXXX")"
+trap 'rm -rf -- "$work"' EXIT
+cp "$in" "$work/k.ptx"
+# ptxas.py runs one guest at a time (each boot holds 1.5 GiB of RAM).
+(cd "$native/cuda" && "$native/.venv/bin/python" ptxas.py --arch "$arch" "$work" "$work/k.ptx" >"$work/log" 2>&1) ||
+  { cat "$work/log" >&2; exit 1; }
+cp "$work/k.cubin" "$out"

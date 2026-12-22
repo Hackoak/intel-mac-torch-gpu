@@ -1,0 +1,936 @@
+{
+  "macOS": "26.7.3",
+  "machine": "x86_64",
+  "torch": "2.8.0a0+gitba56102",
+  "gpu": "GA106 (sm_86)",
+  "cuda": "12.8",
+  "cudnn_available": false,
+  "enabled_by_default": true,
+  "version": null,
+  "build": {
+    "cache": "OFF",
+    "macro": "#define AT_CUDNN_ENABLED() 0",
+    "frontend": true,
+    "dylibs_checked": 18,
+    "dependencies": [],
+    "dynamic": {
+      "found": "FALSE",
+      "include": "CUDNN_INCLUDE_PATH-NOTFOUND",
+      "library": "CUDNN_LIBRARY_PATH-NOTFOUND"
+    },
+    "static": {
+      "found": "FALSE",
+      "include": "CUDNN_INCLUDE_PATH-NOTFOUND",
+      "library": "CUDNN_LIBRARY_PATH-NOTFOUND"
+    }
+  },
+  "direct": "cudnn_convolution: ATen not compiled with cuDNN support",
+  "cases": [
+    {
+      "shape": [
+        3,
+        24,
+        33,
+        2,
+        1,
+        1
+      ],
+      "dtype": "torch.float32",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            7.82372282515098e-08,
+            1.1901160235083807e-07,
+            5.508935032594309e-07,
+            1.4976760098761588e-07
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            7.82372282515098e-08,
+            1.1901160235083807e-07,
+            5.508935032594309e-07,
+            1.4976760098761588e-07
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        3,
+        24,
+        33,
+        2,
+        1,
+        1
+      ],
+      "dtype": "torch.float16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.000209408113732934,
+            0.00029295647982507944,
+            0.0002551916113588959,
+            0.00019686775340232998
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.000209408113732934,
+            0.00029295647982507944,
+            0.0002551916113588959,
+            0.00019686775340232998
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        3,
+        24,
+        33,
+        2,
+        1,
+        1
+      ],
+      "dtype": "torch.bfloat16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.0016634477069601417,
+            0.0023895546328276396,
+            0.002206192584708333,
+            0.0019261473789811134
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.0016634477069601417,
+            0.0023895546328276396,
+            0.002206192584708333,
+            0.0019261473789811134
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        24,
+        64,
+        32,
+        3,
+        1,
+        1
+      ],
+      "dtype": "torch.float32",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            2.887907442072901e-07,
+            1.8392150025192677e-07,
+            5.934136311225302e-07,
+            1.909797475718733e-07
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            2.887907442072901e-07,
+            1.8392150025192677e-07,
+            5.934136311225302e-07,
+            1.909797475718733e-07
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        24,
+        64,
+        32,
+        3,
+        1,
+        1
+      ],
+      "dtype": "torch.float16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.00020711903925985098,
+            0.00029453382012434304,
+            0.00025297512183897197,
+            0.00024021201534196734
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.00020711903925985098,
+            0.00029453382012434304,
+            0.00025297512183897197,
+            0.00024021201534196734
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        24,
+        64,
+        32,
+        3,
+        1,
+        1
+      ],
+      "dtype": "torch.bfloat16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.001668748795054853,
+            0.002350354101508856,
+            0.002023227047175169,
+            0.0014687496004626155
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.001668748795054853,
+            0.002350354101508856,
+            0.002023227047175169,
+            0.0014687496004626155
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        64,
+        192,
+        16,
+        3,
+        1,
+        1
+      ],
+      "dtype": "torch.float32",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            4.466960774607287e-07,
+            2.8985664357605856e-07,
+            3.0254645366767363e-07,
+            1.389097974424658e-07
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            4.466960774607287e-07,
+            2.8985664357605856e-07,
+            3.0254645366767363e-07,
+            1.389097974424658e-07
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        64,
+        192,
+        16,
+        3,
+        1,
+        1
+      ],
+      "dtype": "torch.float16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.0002068683970719576,
+            0.00029344583163037896,
+            0.00025384456967003644,
+            0.00019973718735855073
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.0002068683970719576,
+            0.00029344583163037896,
+            0.00025384456967003644,
+            0.00019973718735855073
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        64,
+        192,
+        16,
+        3,
+        1,
+        1
+      ],
+      "dtype": "torch.bfloat16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.001651886967010796,
+            0.0023489659652113914,
+            0.002041870029643178,
+            0.0017455246997997165
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.001651886967010796,
+            0.0023489659652113914,
+            0.002041870029643178,
+            0.0017455246997997165
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        192,
+        256,
+        8,
+        3,
+        1,
+        1
+      ],
+      "dtype": "torch.float32",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            7.104699193405395e-07,
+            3.231876917197951e-07,
+            1.5565987609988952e-07,
+            1.1031609403744369e-07
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            7.104699193405395e-07,
+            3.231876917197951e-07,
+            1.5565987609988952e-07,
+            1.1031609403744369e-07
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        192,
+        256,
+        8,
+        3,
+        1,
+        1
+      ],
+      "dtype": "torch.float16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.00020713314006570727,
+            0.00029298075241968036,
+            0.0002547727490309626,
+            0.0002150799409719184
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.00020713314006570727,
+            0.00029298075241968036,
+            0.0002547727490309626,
+            0.0002150799409719184
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        192,
+        256,
+        8,
+        3,
+        1,
+        1
+      ],
+      "dtype": "torch.bfloat16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.0016667019808664918,
+            0.0023419971112161875,
+            0.0020288131199777126,
+            0.0017659356817603111
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.0016667019808664918,
+            0.0023419971112161875,
+            0.0020288131199777126,
+            0.0017659356817603111
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        16,
+        32,
+        32,
+        3,
+        2,
+        1
+      ],
+      "dtype": "torch.float32",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            2.3576849628170748e-07,
+            1.2559125650568603e-07,
+            2.990097698329919e-07,
+            9.854874605252917e-08
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            2.3576849628170748e-07,
+            1.2559125650568603e-07,
+            2.990097698329919e-07,
+            9.854874605252917e-08
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        16,
+        32,
+        32,
+        3,
+        2,
+        1
+      ],
+      "dtype": "torch.float16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.00020904424309264868,
+            0.00029010861180722713,
+            0.00024666450917720795,
+            0.00019425683422014117
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.00020904424309264868,
+            0.00029010861180722713,
+            0.00024666450917720795,
+            0.00019425683422014117
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        16,
+        32,
+        32,
+        3,
+        2,
+        1
+      ],
+      "dtype": "torch.bfloat16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.001661199377849698,
+            0.0023270698729902506,
+            0.002042108215391636,
+            0.001862988923676312
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.Slow2d",
+          "ops": [
+            "aten::_convolution",
+            "aten::_slow_conv2d_backward",
+            "aten::_slow_conv2d_forward",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward",
+            "aten::thnn_conv2d"
+          ],
+          "relative_l2": [
+            0.001661199377849698,
+            0.0023270698729902506,
+            0.002042108215391636,
+            0.001862988923676312
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        16,
+        16,
+        32,
+        3,
+        1,
+        16
+      ],
+      "dtype": "torch.float32",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.CudaDepthwise2d",
+          "ops": [
+            "aten::_conv_depthwise2d",
+            "aten::_convolution",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward"
+          ],
+          "relative_l2": [
+            7.467752283218942e-08,
+            6.336386348948508e-08,
+            1.9989529675967788e-07,
+            8.34360776025278e-08
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.CudaDepthwise2d",
+          "ops": [
+            "aten::_conv_depthwise2d",
+            "aten::_convolution",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward"
+          ],
+          "relative_l2": [
+            7.467752283218942e-08,
+            6.336386348948508e-08,
+            1.9989529675967788e-07,
+            8.34360776025278e-08
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        16,
+        16,
+        32,
+        3,
+        1,
+        16
+      ],
+      "dtype": "torch.float16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.CudaDepthwise2d",
+          "ops": [
+            "aten::_conv_depthwise2d",
+            "aten::_convolution",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward"
+          ],
+          "relative_l2": [
+            0.00020649963698815554,
+            0.00020616441906895489,
+            0.00021570174430962652,
+            0.00016666995361447334
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.CudaDepthwise2d",
+          "ops": [
+            "aten::_conv_depthwise2d",
+            "aten::_convolution",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward"
+          ],
+          "relative_l2": [
+            0.00020649963698815554,
+            0.00020616441906895489,
+            0.00021570174430962652,
+            0.00016666995361447334
+          ]
+        }
+      ]
+    },
+    {
+      "shape": [
+        16,
+        16,
+        32,
+        3,
+        1,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "runs": [
+        {
+          "enabled": false,
+          "backend": "_ConvBackend.CudaDepthwise2d",
+          "ops": [
+            "aten::_conv_depthwise2d",
+            "aten::_convolution",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward"
+          ],
+          "relative_l2": [
+            0.001661012414842844,
+            0.001659209025092423,
+            0.0015387365128844976,
+            0.0016117471968755126
+          ]
+        },
+        {
+          "enabled": true,
+          "backend": "_ConvBackend.CudaDepthwise2d",
+          "ops": [
+            "aten::_conv_depthwise2d",
+            "aten::_convolution",
+            "aten::conv2d",
+            "aten::convolution",
+            "aten::convolution_backward"
+          ],
+          "relative_l2": [
+            0.001661012414842844,
+            0.001659209025092423,
+            0.0015387365128844976,
+            0.0016117471968755126
+          ]
+        }
+      ]
+    }
+  ]
+}

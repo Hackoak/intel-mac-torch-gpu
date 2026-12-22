@@ -1,0 +1,13 @@
+--- a/third_party/cutlass/include/cutlass/gemm/kernel/tile_scheduler_params.h	2026-12-19 19:28:14
++++ b/third_party/cutlass/include/cutlass/gemm/kernel/tile_scheduler_params.h	2026-12-19 19:28:14
+@@ -1439,8 +1439,8 @@
+     bool bypass_sm90_occupancy_calculation=false) {
+ 
+     #if !defined(__CUDACC_RTC__)
+-      uint64_t barrier_workspace_size = 0;
+-      uint64_t reduction_workspace_size = 0;
++      size_t barrier_workspace_size = 0;
++      size_t reduction_workspace_size = 0;
+ 
+       get_workspace_component_sizes(
+         problem_blocks,

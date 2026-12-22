@@ -1,0 +1,177 @@
+--- a/vendor/macuda/cuda-shim/libtinycudart/cudart.c
++++ b/vendor/macuda/cuda-shim/libtinycudart/cudart.c
+@@ -67,7 +67,7 @@
+ double tinycudart_now_ns(void);
+ // host-stub address -> kernel. ggml registers ~8000 kernels and launches thousands per token, so this is an open-addressing
+ // hash on the stub address rather than a linear table; it grows by doubling.
+-typedef struct { const void* hostfun; tinynv_kernel_t k; const char* name; } func_t;
++typedef struct { const void* hostfun; tinynv_kernel_t k; const char* name; void* owner; } func_t;  // owner: lazy module
+ static func_t* g_funcs; static size_t g_fcap, g_nfuncs;
+ static size_t fslot(const void* p, size_t cap){ uintptr_t x=(uintptr_t)p; x^=x>>17; x*=0x9E3779B97F4A7C15ull; x^=x>>29; return (size_t)x & (cap-1); }
+ static func_t* flookup(const void* p){ if (!g_fcap) return NULL; for (size_t i=fslot(p,g_fcap);;i=(i+1)&(g_fcap-1)){ if (!g_funcs[i].hostfun) return NULL; if (g_funcs[i].hostfun==p) return &g_funcs[i]; } }
+@@ -257,14 +257,22 @@
+ // accessors for the sibling libraries (libtinycublas)
+ tinynv_device_t tinycudart_device(void){ ensure_init(); return g_dev; }
+ tinynv_stream_t tinycudart_default_stream(void){ ensure_init(); return g_default_stream; }
+-tinynv_kernel_t tinycudart_kernel_for(const void* hostfun){ func_t* f=flookup(hostfun); return f?f->k:NULL; }
++static func_t* fresolve(const void* p);   // lazy resolution, defined after the registration API
++tinynv_kernel_t tinycudart_kernel_for(const void* hostfun){ func_t* f=fresolve(hostfun); return f?f->k:NULL; }
+ const char* tinycudart_kernel_name(const void* hostfun){ func_t* f=flookup(hostfun); return f?f->name:"(never registered)"; }
+ int  tinycudart_peek_error(void){ return g_lasterr; }
+ void tinycudart_set_error(int e){ g_lasterr=e; }
+ 
+ // Each fatbin gets its own handle (the ABI treats the returned void** as opaque), so functions register against the
+ // module they came from and the module is unloaded exactly once.
+-typedef struct { tinynv_module_t mod; int kernels, resolved, renamed, matched; int nnames; char **names, **canon; int nobj; char **objs, **objcanon; } fatbin_handle_t;
++typedef struct { tinynv_module_t mod; int kernels, resolved, renamed, matched; int nnames; char **names, **canon; int nobj; char **objs, **objcanon;
++                 const void* cubin; size_t len; int lazy, load_failed; } fatbin_handle_t;
++// LAZY MODULES (LocalLLM PyTorch build): a library such as libtorch_cuda registers hundreds of modules from static
++// constructors. Uploading them all at load time would contact the GPU on `import torch` (and fail without the firmware
++// service). By default a module is uploaded at the first launch, attribute query or symbol lookup that needs it.
++// TINYCUDART_EAGER=1 restores load-at-registration.
++static pthread_mutex_t g_lazy_lock = PTHREAD_MUTEX_INITIALIZER;
++static int lazy_on(void){ static int v=-1; if (v<0){ const char* e=getenv("TINYCUDART_EAGER"); v=!(e&&*e=='1'); } return v; }
+ static int g_modules, g_kernels_total, g_resolved_total, g_renamed_total, g_matched_total;
+ static fatbin_handle_t** g_handles; static int g_nhandles, g_hcap;
+ // every driver failure is reported with the driver's own words, since ggml only ever sees "CUDA error"
+@@ -346,6 +354,9 @@
+   if (t0 && !g_prof_t0) g_prof_t0=t0;
+   if (tinycudart_extract_cubin(fatCubin,&cubin,&len)!=0){ fprintf(stderr,"[tinycudart] no cubin in fatbin\n"); return (void**)h; }
+   double t1=prof?tinycudart_now_ns():0;
++  if (lazy_on()){ h->cubin=cubin; h->len=len; h->lazy=1;
++    if (g_nhandles==g_hcap){ g_hcap=g_hcap?g_hcap*2:256; g_handles=realloc(g_handles,(size_t)g_hcap*sizeof(*g_handles)); }
++    g_handles[g_nhandles++]=h; return (void**)h; }
+   if (tinynv_module_load(tinynv_runtime_device(),cubin,len,&h->mod)!=TINYNV_OK){ fprintf(stderr,"[tinycudart] module_load failed (%zu byte cubin): %s\n",len,tinynv_last_error()); h->mod=NULL; }
+   else { g_modules++; if (!quiet()) fprintf(stderr,"[tinycudart] loaded module: cubin %zu bytes\n", len); }
+   double t2=prof?tinycudart_now_ns():0;
+@@ -359,46 +370,81 @@
+   return (void**)h;
+ }
+ void __cudaRegisterFatBinaryEnd(void** hh){
+-  fatbin_handle_t* h=(fatbin_handle_t*)hh; if (!h) return;
++  fatbin_handle_t* h=(fatbin_handle_t*)hh; if (!h || h->lazy) return;   // lazy: resolved at first use
+   // (totals are accumulated per registration: clang only calls this when it detected a CUDA >= 10.1 SDK, which it did not)
+   if (!quiet() || h->resolved<h->kernels)
+     fprintf(stderr,"[tinycudart] module %d: %d kernels registered, %d resolved (%d via internal-linkage rename)%s\n",
+             g_modules, h->kernels, h->resolved, h->renamed, h->resolved<h->kernels ? " -- unresolved ones fail at launch, not here" : "");
+ }
+ void __cudaUnregisterFatBinary(void** hh){ fatbin_handle_t* h=(fatbin_handle_t*)hh; if (!h) return; if (h->mod) tinynv_module_unload(h->mod); h->mod=NULL; free(h); }
++static tinynv_kernel_t resolve_kernel(fatbin_handle_t* h, const char* name, int* renamed, int prof){
++  tinynv_kernel_t k=NULL;
++  if (tinynv_get_kernel(h->mod,name,&k)!=TINYNV_OK){
++    // clang mangles a `static __global__` kernel with the Itanium internal-linkage marker (_ZL...); nvcc's device
++    // compiler gives the same kernel external linkage in the cubin and mangles it without the marker (_Z...).
++    // ggml declares nearly every kernel static, so this is the common case, not the exception.
++    if (name[0]=='_'&&name[1]=='Z'&&name[2]=='L'){ char alt[1024]; snprintf(alt,sizeof alt,"_Z%s",name+3); if (tinynv_get_kernel(h->mod,alt,&k)==TINYNV_OK) *renamed=1; else k=NULL; }
++    else k=NULL;
++    if (!k){ // the platform seam: compare demangled text with 64-bit spellings collapsed, then look up nvcc's exact name
++      double tc0=prof?tinycudart_now_ns():0;
++      char* c=canon(name);
++      if (c){ for (int i=0;i<h->nnames;i++) if (h->canon[i] && !strcmp(h->canon[i],c)){ if (tinynv_get_kernel(h->mod,h->names[i],&k)==TINYNV_OK) *renamed=2; else k=NULL; break; } free(c); }
++      if (prof) g_prof_regfunc_canon_ns += tinycudart_now_ns() - tc0;
++    }
++  }
++  return k;
++}
++// Upload a lazily registered module (once) and build its kernel catalogue. Returns 0 when loaded.
++static int ensure_loaded(fatbin_handle_t* h){
++  if (!h || !h->lazy) return h && h->mod ? 0 : -1;
++  pthread_mutex_lock(&g_lazy_lock);
++  if (!h->mod && !h->load_failed){
++    if (tinynv_module_load(tinynv_runtime_device(),h->cubin,h->len,&h->mod)!=TINYNV_OK){
++      fprintf(stderr,"[tinycudart] module_load failed (%zu byte cubin): %s\n",h->len,tinynv_last_error()); h->mod=NULL; h->load_failed=1; }
++    else { g_modules++; if (!quiet()) fprintf(stderr,"[tinycudart] loaded module on first use: cubin %zu bytes\n", h->len);
++      h->nnames=tinycudart_cubin_kernels(h->cubin,h->len,&h->names); if (h->nnames<0) h->nnames=0;
++      h->canon=calloc((size_t)h->nnames,sizeof(char*)); for (int i=0;i<h->nnames;i++) h->canon[i]=canon(h->names[i]); }
++  }
++  int rc = h->mod ? 0 : -1;
++  pthread_mutex_unlock(&g_lazy_lock);
++  return rc;
++}
++// flookup plus lazy resolution: the entry's kernel, uploading its module on first use.
++static func_t* fresolve(const void* p){
++  func_t* f=flookup(p);
++  if (f && !f->k && f->owner){
++    fatbin_handle_t* h=(fatbin_handle_t*)f->owner;
++    if (ensure_loaded(h)==0){ int renamed=0; pthread_mutex_lock(&g_lazy_lock);
++      if (!f->k){ f->k=resolve_kernel(h,f->name,&renamed,0); h->resolved+=(f->k!=NULL); }
++      pthread_mutex_unlock(&g_lazy_lock); }
++    if (!f->k) f->owner=NULL;   // report once, as eager registration would
++  }
++  return f;
++}
+ void __cudaRegisterFunction(void** hh,const char* hostFun,char* devFun,const char* name,int tl,void* a,void* b,void* c,void* d,int* e){
+   (void)devFun;(void)tl;(void)a;(void)b;(void)c;(void)d;(void)e;
+   int prof=init_prof_on();
+   double t0=prof?tinycudart_now_ns():0;
+   fatbin_handle_t* h=(fatbin_handle_t*)hh; tinynv_kernel_t k=NULL; int renamed=0;
+-  if (h && h->mod){
+-    if (tinynv_get_kernel(h->mod,name,&k)!=TINYNV_OK){
+-      // clang mangles a `static __global__` kernel with the Itanium internal-linkage marker (_ZL...); nvcc's device
+-      // compiler gives the same kernel external linkage in the cubin and mangles it without the marker (_Z...).
+-      // ggml declares nearly every kernel static, so this is the common case, not the exception.
+-      if (name[0]=='_'&&name[1]=='Z'&&name[2]=='L'){ char alt[1024]; snprintf(alt,sizeof alt,"_Z%s",name+3); if (tinynv_get_kernel(h->mod,alt,&k)==TINYNV_OK) renamed=1; else k=NULL; }
+-      else k=NULL;
+-      if (!k){ // the platform seam: compare demangled text with 64-bit spellings collapsed, then look up nvcc's exact name
+-        double tc0=prof?tinycudart_now_ns():0;
+-        char* c=canon(name);
+-        if (c){ for (int i=0;i<h->nnames;i++) if (h->canon[i] && !strcmp(h->canon[i],c)){ if (tinynv_get_kernel(h->mod,h->names[i],&k)==TINYNV_OK) renamed=2; else k=NULL; break; } free(c); }
+-        if (prof) g_prof_regfunc_canon_ns += tinycudart_now_ns() - tc0;
+-      }
+-    }
+-  }
++  if (h && h->lazy){ h->kernels++; g_kernels_total++; finsert(hostFun,NULL,strdup(name));
++    func_t* f=flookup(hostFun); if (f) f->owner=h;
++    if (prof) g_prof_regfunc_ns += tinycudart_now_ns() - t0;
++    return; }
++  if (h && h->mod) k=resolve_kernel(h,name,&renamed,prof);
+   if (h){ h->kernels++; if (k){ h->resolved++; h->renamed+=(renamed==1); h->matched+=(renamed==2); } }
+   g_kernels_total++; if (k){ g_resolved_total++; g_renamed_total+=(renamed==1); g_matched_total+=(renamed==2); }
+   if (!k && !quiet()) fprintf(stderr,"[tinycudart] kernel '%s' not in its module (fails only if launched)\n",name);
+   finsert(hostFun,k,strdup(name));
+   if (prof) g_prof_regfunc_ns += tinycudart_now_ns() - t0;
+ }
+-typedef struct { const void* hostVar; tinynv_module_t mod; const char* devName; size_t size; } var_t;
++typedef struct { const void* hostVar; tinynv_module_t mod; const char* devName; size_t size; void* owner; } var_t;  // owner: lazy module
+ static var_t* g_vars; static size_t g_nvars, g_vcap;
+ void __cudaRegisterVar(void**h,char*hv,char*dv,const char*n,int ext,size_t s,int c,int g){
+   (void)dv;(void)ext;(void)c;(void)g;
+   fatbin_handle_t* fh=(fatbin_handle_t*)h;
+-  if (!fh || !fh->mod || !hv || !n) return;
++  if (!fh || !hv || !n || (!fh->mod && !fh->lazy)) return;
+   if (g_nvars==g_vcap){ size_t ncap=g_vcap?g_vcap*2:256; var_t* nv=realloc(g_vars,ncap*sizeof(var_t)); if(!nv) return; g_vars=nv; g_vcap=ncap; }
++  if (fh->lazy){ g_vars[g_nvars]=(var_t){hv,NULL,strdup(n),s,fh}; g_nvars++; return; }   // name resolved at lookup
+   // The device name as nvcc spelled it. A variable in an anonymous namespace is the case that needs this: clang registers
+   // _ZN12_GLOBAL__N_1...E while nvcc's cubin holds _ZN<k>_INTERNAL_<hash>_..._GLOBAL__N_...E, the same split canon()
+   // bridges for kernels (QEngine's per-unit watchdog variable, qe_wd_dev). Exact names are taken as they are.
+@@ -408,10 +454,20 @@
+   int exact = 0;
+   for (int i = 0; i < fh->nobj; i++) if (!strcmp(fh->objs[i], n)) { exact = 1; break; }
+   if (!exact && fh->objcanon) { char* cn = canon(n); if (cn) { for (int i = 0; i < fh->nobj; i++) if (fh->objcanon[i] && !strcmp(fh->objcanon[i], cn)) { dev = fh->objs[i]; break; } free(cn); } }
+-  g_vars[g_nvars].hostVar=hv; g_vars[g_nvars].mod=fh->mod; g_vars[g_nvars].devName=strdup(dev); g_vars[g_nvars].size=s; g_nvars++;
++  g_vars[g_nvars].hostVar=hv; g_vars[g_nvars].mod=fh->mod; g_vars[g_nvars].devName=strdup(dev); g_vars[g_nvars].size=s; g_vars[g_nvars].owner=NULL; g_nvars++;
+ }
+ int tinycudart_lookup_var(const void* hostVar, tinynv_module_t* mod_out, const char** name_out, size_t* size_out){
+   for (size_t i=0;i<g_nvars;i++){
++    if (g_vars[i].hostVar==hostVar && g_vars[i].owner){ fatbin_handle_t* fh=(fatbin_handle_t*)g_vars[i].owner;
++      if (ensure_loaded(fh)!=0) return -1;
++      pthread_mutex_lock(&g_lazy_lock);
++      if (g_vars[i].owner){ // same-compiler build: the registered name is normally exact; fall back to canon matching
++        if (fh->nobj == 0 && !fh->objs) { int k = tinynv_module_globals(fh->mod, &fh->objs); fh->nobj = k > 0 ? k : -1;
++          if (k > 0) { fh->objcanon = calloc((size_t)k, sizeof(char*)); for (int j = 0; fh->objcanon && j < k; j++) fh->objcanon[j] = canon(fh->objs[j]); } }
++        int exact=0; for (int j=0;j<fh->nobj;j++) if (!strcmp(fh->objs[j],g_vars[i].devName)){ exact=1; break; }
++        if (!exact && fh->objcanon){ char* cn=canon(g_vars[i].devName); if (cn){ for (int j=0;j<fh->nobj;j++) if (fh->objcanon[j] && !strcmp(fh->objcanon[j],cn)){ g_vars[i].devName=strdup(fh->objs[j]); break; } free(cn); } }
++        g_vars[i].mod=fh->mod; g_vars[i].owner=NULL; }
++      pthread_mutex_unlock(&g_lazy_lock); }
+     if (g_vars[i].hostVar==hostVar){ if(mod_out)*mod_out=g_vars[i].mod; if(name_out)*name_out=g_vars[i].devName; if(size_out)*size_out=g_vars[i].size; return 0; }
+   }
+   return -1;
+@@ -429,7 +485,7 @@
+ }
+ cudaError_t cudaLaunch(const void* func){
+   if (!g_stream) return g_lasterr=cudaErrorNoDevice;
+-  func_t* f=flookup(func); tinynv_kernel_t k=f?f->k:NULL;
++  func_t* f=fresolve(func); tinynv_kernel_t k=f?f->k:NULL;
+   if (!k){ const char* nm=f?f->name:"(never registered)";
+     fprintf(stderr,"[tinycudart] cudaLaunch: kernel '%s' (%p) was registered but not found in its module\n",nm,func); return g_lasterr=cudaErrorUnknown; }
+   if (tinycudart_trace()) fprintf(stderr,"[trace] launch %s grid=(%u,%u,%u) block=(%u,%u,%u) smem=%zu params=%zu\n", f->name, g_grid.x,g_grid.y,g_grid.z, g_block.x,g_block.y,g_block.z, g_shmem, g_params_len);
