@@ -6,6 +6,14 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [11]
+
+Larger operation graphs.
+
+### Added
+
+- Extended operation graph; attention and capture changes from build 10 retained.
+
 ## [10]
 
 Grouped attention.
@@ -34,6 +42,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[11]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-11
 [10]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-10
 [9]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-9
 [8]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-8

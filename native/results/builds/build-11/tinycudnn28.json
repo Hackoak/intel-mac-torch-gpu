@@ -1,0 +1,908 @@
+{
+  "wheel": "torch-2.8.0a0+gitba56102-11tinydnn-cp312-cp312-macosx_26_0_x86_64.whl",
+  "cudart_sha256": "d50ac7ae5a005735b13882d9cb64716152cf6ccbbfaa8f83fca0bf87d07f14f1",
+  "dylib_sha256": "a14e6895ea22277a3f2f0711978b0e32c53412a5d3ff4cfbfffb9ac50d86f944",
+  "implementation": "TinyDNN 0.6.0",
+  "torch.backends.cudnn.is_available": true,
+  "torch.backends.cudnn.version": 600,
+  "sha256": "9f2ead88a2eec7cab66dda527e662a81112d4425f64c25e1e94a51fbc1809251",
+  "fallback": "Fallback checks passed",
+  "extended": [
+    "TinyDNN 0.6.0 identity and CUDA 12.8 build metadata passed",
+    "Descriptor, algorithm and activation checks passed",
+    "Extended batch normalization checks passed",
+    "Spatial transformer checks passed",
+    "CTC host and device metadata checks passed",
+    "Dropout gradient and checkpoint replay passed",
+    "Recurrent cell passed 0",
+    "Recurrent cell passed 1",
+    "Recurrent cell passed 2",
+    "Recurrent cell passed 3",
+    "Convolution graph execution and replay passed",
+    "C++ frontend convolution plan passed",
+    "Graph scheduling, broadcast, heuristics and invalid dependency checks passed",
+    "Stacked and bidirectional recurrent dispatch passed",
+    "Packed and projected LSTM fallback passed",
+    "Spatial dispatch passed",
+    "CTC dispatch passed",
+    "Volumetric and transposed convolution layout and gradients passed",
+    "Dropout automatic dispatch and RNG replay passed",
+    "Convolution graph input and filter gradients passed",
+    "Eight INT8 max pooling layout and ceil mode checks passed",
+    "Dynamic convolution graph specialization and cache rejection passed",
+    "LSTM graph replay matched CPU for three input updates",
+    "18 native fused attention forward and backward checks passed",
+    "15 grouped attention, mask, dropout and unequal width checks passed",
+    "24 attention query layouts preserved",
+    "24 grouped convolution mixed layout forward and gradient checks passed",
+    "Attention dropout graph replay matched three eager RNG steps",
+    "Batched matmul, stable softmax, reductions and activation graphs passed",
+    "Graph node types, replay and stale allocation rejection passed"
+  ],
+  "api": "Native API passed (streams, descriptors, workspace, scaling, bias)",
+  "operators": {
+    "torch": "2.8.0a0+gitba56102",
+    "gpu": "GA106 (sm_86)",
+    "conv": [
+      {
+        "shape": [
+          3,
+          24,
+          33,
+          2,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 5.508935032594309e-07,
+        "direct": null
+      },
+      {
+        "shape": [
+          3,
+          24,
+          33,
+          2,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 8.110067710731528e-07,
+        "direct": 7.723537720494278e-08
+      },
+      {
+        "shape": [
+          3,
+          24,
+          33,
+          2,
+          1,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.00029847698169760406,
+        "direct": null
+      },
+      {
+        "shape": [
+          3,
+          24,
+          33,
+          2,
+          1,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.00029863338568247855,
+        "direct": 0.00020645209588110447
+      },
+      {
+        "shape": [
+          3,
+          24,
+          33,
+          2,
+          1,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0023722336627542973,
+        "direct": null
+      },
+      {
+        "shape": [
+          3,
+          24,
+          33,
+          2,
+          1,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.0023964021820575,
+        "direct": 0.001662612077780068
+      },
+      {
+        "shape": [
+          24,
+          64,
+          32,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 5.887604288545845e-07,
+        "direct": null
+      },
+      {
+        "shape": [
+          24,
+          64,
+          32,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 8.107129474410613e-07,
+        "direct": 2.890485575335333e-07
+      },
+      {
+        "shape": [
+          24,
+          64,
+          32,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0002920476836152375,
+        "direct": null
+      },
+      {
+        "shape": [
+          24,
+          64,
+          32,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.00029342202469706535,
+        "direct": 0.00020763100474141538
+      },
+      {
+        "shape": [
+          24,
+          64,
+          32,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.002344565698876977,
+        "direct": null
+      },
+      {
+        "shape": [
+          24,
+          64,
+          32,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.0023718394804745913,
+        "direct": 0.001665366580709815
+      },
+      {
+        "shape": [
+          64,
+          192,
+          16,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 4.4302083779257373e-07,
+        "direct": null
+      },
+      {
+        "shape": [
+          64,
+          192,
+          16,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 4.4476919924818503e-07,
+        "direct": 4.470839485293254e-07
+      },
+      {
+        "shape": [
+          64,
+          192,
+          16,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.00029404848464764655,
+        "direct": null
+      },
+      {
+        "shape": [
+          64,
+          192,
+          16,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.0002969604393001646,
+        "direct": 0.00020819688506890088
+      },
+      {
+        "shape": [
+          64,
+          192,
+          16,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0023673654068261385,
+        "direct": null
+      },
+      {
+        "shape": [
+          64,
+          192,
+          16,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.0023648350033909082,
+        "direct": 0.0016599425580352545
+      },
+      {
+        "shape": [
+          192,
+          256,
+          8,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 7.108983481884934e-07,
+        "direct": null
+      },
+      {
+        "shape": [
+          192,
+          256,
+          8,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 7.134441943890124e-07,
+        "direct": 7.176396934482909e-07
+      },
+      {
+        "shape": [
+          192,
+          256,
+          8,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0002951497444882989,
+        "direct": null
+      },
+      {
+        "shape": [
+          192,
+          256,
+          8,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.00029441528022289276,
+        "direct": 0.0002075233351206407
+      },
+      {
+        "shape": [
+          192,
+          256,
+          8,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0023523150011897087,
+        "direct": null
+      },
+      {
+        "shape": [
+          192,
+          256,
+          8,
+          3,
+          1,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.002355058677494526,
+        "direct": 0.0016520339995622635
+      },
+      {
+        "shape": [
+          16,
+          32,
+          32,
+          3,
+          2,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 3.064145630560233e-07,
+        "direct": null
+      },
+      {
+        "shape": [
+          16,
+          32,
+          32,
+          3,
+          2,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 4.2598804839144577e-07,
+        "direct": 2.346615275428121e-07
+      },
+      {
+        "shape": [
+          16,
+          32,
+          32,
+          3,
+          2,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0002878567320294678,
+        "direct": null
+      },
+      {
+        "shape": [
+          16,
+          32,
+          32,
+          3,
+          2,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.00029138944228179753,
+        "direct": 0.00020511099137365818
+      },
+      {
+        "shape": [
+          16,
+          32,
+          32,
+          3,
+          2,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0023373845033347607,
+        "direct": null
+      },
+      {
+        "shape": [
+          16,
+          32,
+          32,
+          3,
+          2,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.0024024343583732843,
+        "direct": 0.001655945205129683
+      },
+      {
+        "shape": [
+          16,
+          16,
+          32,
+          3,
+          1,
+          16
+        ],
+        "dtype": "torch.float32",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 1.750488678453621e-07,
+        "direct": null
+      },
+      {
+        "shape": [
+          16,
+          16,
+          32,
+          3,
+          1,
+          16
+        ],
+        "dtype": "torch.float32",
+        "enabled": true,
+        "selected": false,
+        "max_relative_l2": 2.1230270874639245e-07,
+        "direct": 6.958917708743684e-08
+      },
+      {
+        "shape": [
+          16,
+          16,
+          32,
+          3,
+          1,
+          16
+        ],
+        "dtype": "torch.float16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.00023683618928771466,
+        "direct": null
+      },
+      {
+        "shape": [
+          16,
+          16,
+          32,
+          3,
+          1,
+          16
+        ],
+        "dtype": "torch.float16",
+        "enabled": true,
+        "selected": false,
+        "max_relative_l2": 0.00021476863184943795,
+        "direct": 0.00020919469534419477
+      },
+      {
+        "shape": [
+          16,
+          16,
+          32,
+          3,
+          1,
+          16
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0016570105217397213,
+        "direct": null
+      },
+      {
+        "shape": [
+          16,
+          16,
+          32,
+          3,
+          1,
+          16
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": true,
+        "selected": false,
+        "max_relative_l2": 0.00180492689833045,
+        "direct": 0.0016726539470255375
+      },
+      {
+        "shape": [
+          16,
+          24,
+          13,
+          3,
+          1,
+          4
+        ],
+        "dtype": "torch.float32",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 2.4196975800805376e-07,
+        "direct": null
+      },
+      {
+        "shape": [
+          16,
+          24,
+          13,
+          3,
+          1,
+          4
+        ],
+        "dtype": "torch.float32",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 3.376053143711033e-07,
+        "direct": 8.523164041207565e-08
+      },
+      {
+        "shape": [
+          16,
+          24,
+          13,
+          3,
+          1,
+          4
+        ],
+        "dtype": "torch.float16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0002976067771669477,
+        "direct": null
+      },
+      {
+        "shape": [
+          16,
+          24,
+          13,
+          3,
+          1,
+          4
+        ],
+        "dtype": "torch.float16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.00029905157862231135,
+        "direct": 0.00020536039664875716
+      },
+      {
+        "shape": [
+          16,
+          24,
+          13,
+          3,
+          1,
+          4
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0023479852825403214,
+        "direct": null
+      },
+      {
+        "shape": [
+          16,
+          24,
+          13,
+          3,
+          1,
+          4
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.0023341511841863394,
+        "direct": 0.0016532785957679152
+      },
+      {
+        "shape": [
+          3,
+          7,
+          9,
+          1,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 2.1144103357073618e-07,
+        "direct": null
+      },
+      {
+        "shape": [
+          3,
+          7,
+          9,
+          1,
+          1,
+          1
+        ],
+        "dtype": "torch.float32",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 2.1053921273050946e-07,
+        "direct": 4.5011610438905336e-08
+      },
+      {
+        "shape": [
+          3,
+          7,
+          9,
+          1,
+          1,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.00028587738052010536,
+        "direct": null
+      },
+      {
+        "shape": [
+          3,
+          7,
+          9,
+          1,
+          1,
+          1
+        ],
+        "dtype": "torch.float16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.00029434371390379965,
+        "direct": 0.00020192594092804939
+      },
+      {
+        "shape": [
+          3,
+          7,
+          9,
+          1,
+          1,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": false,
+        "selected": false,
+        "max_relative_l2": 0.0016991108423098922,
+        "direct": null
+      },
+      {
+        "shape": [
+          3,
+          7,
+          9,
+          1,
+          1,
+          1
+        ],
+        "dtype": "torch.bfloat16",
+        "enabled": true,
+        "selected": true,
+        "max_relative_l2": 0.0018739524530246854,
+        "direct": 0.001613111817277968
+      }
+    ],
+    "norm": {
+      "torch.float32True": 2.0600758432465227e-07,
+      "torch.float32False": 1.4183054020122654e-07,
+      "torch.float16True": 0.0002244362694909796,
+      "torch.float16False": 0.0010179054224863648,
+      "torch.bfloat16True": 0.0016126969130709767,
+      "torch.bfloat16False": 0.004895917139947414
+    },
+    "stream": {
+      "shape": [
+        8,
+        12,
+        11,
+        3,
+        1,
+        1
+      ],
+      "dtype": "torch.float32",
+      "enabled": true,
+      "selected": true,
+      "max_relative_l2": 2.9613971719300025e-07,
+      "direct": 1.6740428065986634e-07
+    }
+  },
+  "cifar10_cudnn_enabled": {
+    "False": {
+      "accuracy": 0.9346,
+      "agreement": 10000,
+      "max_error": 0.0,
+      "losses": [
+        0.15273666381835938,
+        0.13833332061767578,
+        0.13991594314575195,
+        0.13568830490112305,
+        0.12562084197998047,
+        0.18393898010253906,
+        0.13465309143066406,
+        0.11675786972045898,
+        0.1308279037475586,
+        0.11277055740356445
+      ],
+      "seconds": 1.1698812640097458,
+      "peak_mib": 861.7998046875
+    },
+    "True": {
+      "accuracy": 0.9346,
+      "agreement": 10000,
+      "max_error": 4.0531158447265625e-06,
+      "losses": [
+        0.15268516540527344,
+        0.13828516006469727,
+        0.1396780014038086,
+        0.1356372833251953,
+        0.12566852569580078,
+        0.1838693618774414,
+        0.13442134857177734,
+        0.11681318283081055,
+        0.13081932067871094,
+        0.11269807815551758
+      ],
+      "seconds": 0.27806998300366104,
+      "peak_mib": 888.0029296875
+    }
+  },
+  "regression": [
+    "PASS torch built with CUDA",
+    "PASS torch.cuda.is_available()",
+    "PASS x @ x 1024x1024 on cuda vs CPU float64 (max error 2.21e-04, 11.1 ms)",
+    "PASS silu matches CPU (max error 4.77e-07)",
+    "PASS exp*tanh matches CPU (max error 1.53e-05)",
+    "PASS sum(dim=0) matches CPU (max error 3.05e-05)",
+    "PASS softmax(dim=1) matches CPU (max error 5.96e-08)",
+    "PASS sort(dim=0) (CUB) matches CPU (max error 0.00e+00)",
+    "PASS cumsum(dim=0) matches CPU (max error 2.52e-04)",
+    "PASS mv contiguous matches CPU (max error 3.91e-03)",
+    "PASS mv strided incx=33 matches CPU (max error 3.91e-03)",
+    "PASS dot strided matches CPU (max error 1.14e-04)",
+    "PASS mm transposed operand matches CPU (max error 7.81e-03)",
+    "PASS bmm matches CPU (max error 9.54e-06)",
+    "PASS conv2d matches CPU (max error 6.68e-06)",
+    "PASS index_select matches CPU (max error 0.00e+00)",
+    "PASS float16 matmul vs FP32 CPU (max error 9.05e-03)",
+    "PASS float64 mm, A^H A, strided mv, vdot match CPU (max error 2.84e-14)",
+    "PASS complex64 mm, A^H A, strided mv, vdot match CPU (max error 4.58e-05)",
+    "PASS complex128 mm, A^H A, strided mv, vdot match CPU (max error 5.68e-14)",
+    "PASS float32 nn.Linear+bias fwd/dW/db/dx (cuBLASLt) match CPU (max error 3.12e-06)",
+    "PASS float16 nn.Linear+bias fwd/dW/db/dx (cuBLASLt) match CPU (max error 3.34e-03)",
+    "PASS bfloat16 nn.Linear+bias fwd/dW/db/dx (cuBLASLt) match CPU (max error 5.81e-02)",
+    "PASS float64 nn.Linear+bias fwd/dW/db/dx (cuBLASLt) match CPU (max error 4.44e-15)",
+    "PASS cuBLASLt relu/gelu epilogues match CPU (max error 3.03e-06)",
+    "PASS float32 FFT rfft/irfft n=1000, fft n=512, rfftn 3-D, strided (max error 8.44e-05)",
+    "PASS float64 FFT rfft/irfft n=1000, fft n=512, rfftn 3-D, strided (max error 1.57e-13)",
+    "PASS MLP (Linear+bias, GELU, LayerNorm) AdamW 300 steps, loss 0.7340 -> 0.1289",
+    "PASS cuda Event elapsed_time 27.91 ms vs host 28.55 ms",
+    "PASS float16 SDPA default and memory-efficient kernel fwd/bwd match CPU (max error 9.43e-04, grad 5.62e-04)",
+    "PASS bfloat16 SDPA default and memory-efficient kernel fwd/bwd match CPU (max error 6.98e-03, grad 5.04e-03)",
+    "PASS float32 SDPA default and memory-efficient kernel fwd/bwd match CPU (max error 1.19e-06, grad 4.50e-07)",
+    "PASS float32 Linear fwd rel err 1.7e-07",
+    "PASS float32 Linear dW rel err 2.1e-07",
+    "PASS float32 Linear db rel err 0.0e+00",
+    "PASS float32 Linear dx rel err 1.2e-07",
+    "PASS float16 Linear fwd rel err 4.3e-04",
+    "PASS float16 Linear dW rel err 2.5e-04",
+    "PASS float16 Linear db rel err 0.0e+00",
+    "PASS float16 Linear dx rel err 2.4e-04",
+    "PASS bfloat16 Linear fwd rel err 3.3e-03",
+    "PASS bfloat16 Linear dW rel err 2.6e-03",
+    "PASS bfloat16 Linear db rel err 0.0e+00",
+    "PASS bfloat16 Linear dx rel err 3.2e-03",
+    "PASS float64 Linear fwd rel err 0.0e+00",
+    "PASS float64 Linear dW rel err 0.0e+00",
+    "PASS float64 Linear db rel err 0.0e+00",
+    "PASS float64 Linear dx rel err 0.0e+00",
+    "PASS _addmm_activation relu rel err 1.9e-07",
+    "PASS _addmm_activation gelu(tanh) rel err 1.9e-07",
+    "PASS mm rel err 1.7e-07",
+    "PASS bmm rel err 1.7e-07",
+    "PASS float32 Linear fwd rel err 1.7e-07",
+    "PASS float32 Linear dW rel err 2.1e-07",
+    "PASS float32 Linear db rel err 0.0e+00",
+    "PASS float32 Linear dx rel err 1.2e-07",
+    "PASS float16 Linear fwd rel err 4.3e-04",
+    "PASS float16 Linear dW rel err 2.5e-04",
+    "PASS float16 Linear db rel err 0.0e+00",
+    "PASS float16 Linear dx rel err 2.4e-04",
+    "PASS bfloat16 Linear fwd rel err 3.3e-03",
+    "PASS bfloat16 Linear dW rel err 2.6e-03",
+    "PASS bfloat16 Linear db rel err 0.0e+00",
+    "PASS bfloat16 Linear dx rel err 3.2e-03",
+    "PASS float64 Linear fwd rel err 0.0e+00",
+    "PASS float64 Linear dW rel err 0.0e+00",
+    "PASS float64 Linear db rel err 0.0e+00",
+    "PASS float64 Linear dx rel err 0.0e+00",
+    "PASS _addmm_activation relu rel err 1.9e-07",
+    "PASS _addmm_activation gelu(tanh) rel err 1.9e-07",
+    "PASS mm rel err 1.7e-07",
+    "PASS bmm rel err 1.7e-07",
+    "PASS load_inline CUDA kernel, max error 9.54e-07",
+    "FFT sweep: 40 passed, 0 failed"
+  ]
+}
