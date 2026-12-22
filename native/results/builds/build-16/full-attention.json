@@ -1,0 +1,109 @@
+{
+  "torch_cuda_sha256": "6351945cb856f774edba3f3104b0aef8b058c8ae873333358ac69b0eca1aa25a",
+  "torch": "2.8.0a0+gitba56102",
+  "seed": 1316,
+  "cases": [
+    {
+      "batch": 2,
+      "heads": [
+        32,
+        32,
+        32
+      ],
+      "lengths": [
+        157,
+        6404
+      ],
+      "widths": [
+        128,
+        128
+      ],
+      "masked": true,
+      "causal": false,
+      "peak_bytes": 1304150016,
+      "max_abs_error_output_dq_dk_dv": [
+        6.021559238433838e-05,
+        6.249547004699707e-05,
+        6.164610385894775e-05,
+        2.997368574142456e-05
+      ]
+    },
+    {
+      "batch": 4,
+      "heads": [
+        32,
+        8,
+        4
+      ],
+      "lengths": [
+        512,
+        1024
+      ],
+      "widths": [
+        128,
+        128
+      ],
+      "masked": false,
+      "causal": true,
+      "peak_bytes": 277087232,
+      "max_abs_error_output_dq_dk_dv": [
+        0.001953721046447754,
+        0.0022203754633665085,
+        0.004192084074020386,
+        0.030885696411132812
+      ]
+    },
+    {
+      "batch": 32,
+      "heads": [
+        16,
+        16,
+        16
+      ],
+      "lengths": [
+        640,
+        640
+      ],
+      "widths": [
+        128,
+        64
+      ],
+      "masked": false,
+      "causal": false,
+      "peak_bytes": 1511261184,
+      "max_abs_error_output_dq_dk_dv": [
+        0.00195389986038208,
+        0.0015218087937682867,
+        0.00015152059495449066,
+        0.0004883855581283569
+      ]
+    },
+    {
+      "batch": 32,
+      "heads": [
+        16,
+        16,
+        16
+      ],
+      "lengths": [
+        640,
+        640
+      ],
+      "widths": [
+        256,
+        64
+      ],
+      "masked": false,
+      "causal": false,
+      "peak_bytes": 2517894144,
+      "max_abs_error_output_dq_dk_dv": [
+        0.0019538402557373047,
+        0.0011128181358799338,
+        9.102374315261841e-05,
+        0.00048826634883880615
+      ]
+    }
+  ],
+  "wheel": "torch-2.8.0a0+gitba56102-16tinydnn-cp312-cp312-macosx_26_0_x86_64.whl",
+  "wheel_sha256": "98869c10ae61bdf53f718cee007e849aaaaab2c4962f4fbded8a7eb8a502a846"
+}
