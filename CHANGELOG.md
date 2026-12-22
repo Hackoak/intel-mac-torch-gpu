@@ -6,6 +6,21 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [17] - 23 December 2026
+
+All 220 cuDNN functions exported.
+
+### Added
+
+- The 119 missing cuDNN functions, each with a recorded behaviour status.
+- FP32 average pooling; tensor, reduction, LRN and normalization APIs.
+- Divisive normalization uses a spatial window.
+- LSTM cell clipping and the dynamic persistent algorithm.
+
+### Fixed
+
+- Divisive normalization now uses a spatial window.
+
 ## [16] - 22 December 2026
 
 FFT and Winograd convolution, FX fusion, packed RNNs.
@@ -93,6 +108,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[17]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-17
 [16]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-16
 [15]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-15
 [14]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-14

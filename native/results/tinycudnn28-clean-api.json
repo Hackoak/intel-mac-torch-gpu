@@ -1,0 +1,496 @@
+{
+ "scope": "Behaviour of the 119 functions missing from build 16, each checked directly against an independent PyTorch CPU computation on the installed library. verified: numerically matched. bounded: matched inside the documented subset, other inputs rejected. unsupported: validated arguments, then CUDNN_STATUS_NOT_SUPPORTED.",
+ "wheel": "torch-2.8.0a0+gitba56102-25tinydnn-cp312-cp312-macosx_26_0_x86_64.whl",
+ "wheel_sha256": "010ec4757a816a0651355eaa885b3fa0e5d1d5e0bf68b0a9c242ef7d451fbcb6",
+ "library_sha256": "18587c3b263a52ff4fb1cdb76dafab13fe70d381352fab612a3bc43426f20131",
+ "counts": {
+  "bounded": 20,
+  "verified": 99
+ },
+ "compat_inc": {
+  "bounded": 12,
+  "verified": 68
+ },
+ "missing_inc": {
+  "bounded": 8,
+  "verified": 31
+ },
+ "functions": {
+  "cudnnActivationBackward": {
+   "evidence": "all 7 modes match CPU forward and autograd",
+   "status": "verified"
+  },
+  "cudnnActivationForward": {
+   "evidence": "all 7 modes match CPU forward and autograd",
+   "status": "verified"
+  },
+  "cudnnAddTensor": {
+   "evidence": "fill, scale, broadcast add and alpha/beta copy match CPU",
+   "status": "verified"
+  },
+  "cudnnAdvVersionCheck": {
+   "evidence": "library version matches every sub-library check",
+   "status": "verified"
+  },
+  "cudnnBackendInitialize": {
+   "evidence": "returns a finalized descriptor to its unfinalized default state; it can be configured and finalized again",
+   "status": "verified"
+  },
+  "cudnnBackendPopulateCudaGraph": {
+   "evidence": "the plan is captured into the caller's graph, which replays it to match PyTorch's convolution; Update repoints the graph at a new variant pack and the refreshed executable graph matches again",
+   "status": "verified"
+  },
+  "cudnnBackendUpdateCudaGraph": {
+   "evidence": "the plan is captured into the caller's graph, which replays it to match PyTorch's convolution; Update repoints the graph at a new variant pack and the refreshed executable graph matches again",
+   "status": "verified"
+  },
+  "cudnnBuildRNNDynamic": {
+   "evidence": "PERSIST_DYNAMIC runs only for the exact built batch and matches the reference LSTM",
+   "status": "verified"
+  },
+  "cudnnCnnVersionCheck": {
+   "evidence": "library version matches every sub-library check",
+   "status": "verified"
+  },
+  "cudnnCreateAttnDescriptor": {
+   "evidence": "settings round-trip in every case",
+   "status": "verified"
+  },
+  "cudnnCreateFusedOpsConstParamPack": {
+   "evidence": "created and destroyed for all seven op codes; unknown codes rejected",
+   "status": "verified"
+  },
+  "cudnnCreateFusedOpsPlan": {
+   "evidence": "created and destroyed for all seven op codes; unknown codes rejected",
+   "status": "verified"
+  },
+  "cudnnCreateFusedOpsVariantParamPack": {
+   "evidence": "created and destroyed for all seven op codes; unknown codes rejected",
+   "status": "verified"
+  },
+  "cudnnCreateLRNDescriptor": {
+   "evidence": "settings round-trip; invalid windows rejected",
+   "status": "verified"
+  },
+  "cudnnCreateOpTensorDescriptor": {
+   "evidence": "operation and NaN option round-trip",
+   "status": "verified"
+  },
+  "cudnnCreateReduceTensorDescriptor": {
+   "evidence": "workspace size is zero; index size is 4 bytes per output when indices are requested; settings round-trip",
+   "status": "verified"
+  },
+  "cudnnCreateSeqDataDescriptor": {
+   "evidence": "dims, axes, lengths and FP16 padding round-trip; malformed descriptors and data types that differ from the attention descriptor are rejected",
+   "status": "verified"
+  },
+  "cudnnCreateTensorTransformDescriptor": {
+   "evidence": "pads, fold and direction round-trip; destination shape and size match",
+   "status": "verified"
+  },
+  "cudnnDeriveBNTensorDescriptor": {
+   "evidence": "spatial and per-activation shapes match cuDNN's rules",
+   "status": "verified"
+  },
+  "cudnnDeriveNormTensorDescriptor": {
+   "evidence": "group count 1 only",
+   "status": "bounded"
+  },
+  "cudnnDestroyAttnDescriptor": {
+   "evidence": "settings round-trip in every case",
+   "status": "verified"
+  },
+  "cudnnDestroyFusedOpsConstParamPack": {
+   "evidence": "created and destroyed for all seven op codes; unknown codes rejected",
+   "status": "verified"
+  },
+  "cudnnDestroyFusedOpsPlan": {
+   "evidence": "created and destroyed for all seven op codes; unknown codes rejected",
+   "status": "verified"
+  },
+  "cudnnDestroyFusedOpsVariantParamPack": {
+   "evidence": "created and destroyed for all seven op codes; unknown codes rejected",
+   "status": "verified"
+  },
+  "cudnnDestroyLRNDescriptor": {
+   "evidence": "settings round-trip; invalid windows rejected",
+   "status": "verified"
+  },
+  "cudnnDestroyOpTensorDescriptor": {
+   "evidence": "operation and NaN option round-trip",
+   "status": "verified"
+  },
+  "cudnnDestroyReduceTensorDescriptor": {
+   "evidence": "workspace size is zero; index size is 4 bytes per output when indices are requested; settings round-trip",
+   "status": "verified"
+  },
+  "cudnnDestroySeqDataDescriptor": {
+   "evidence": "dims, axes, lengths and FP16 padding round-trip; malformed descriptors and data types that differ from the attention descriptor are rejected",
+   "status": "verified"
+  },
+  "cudnnDestroyTensorTransformDescriptor": {
+   "evidence": "pads, fold and direction round-trip; destination shape and size match",
+   "status": "verified"
+  },
+  "cudnnDivisiveNormalizationBackward": {
+   "evidence": "spatial n x n window, odd and even n, with alpha divided by n^2 as NVIDIA documents for 4-D DivisiveNormalization, matches CPU forward and both gradients",
+   "status": "verified"
+  },
+  "cudnnDivisiveNormalizationForward": {
+   "evidence": "spatial n x n window, odd and even n, with alpha divided by n^2 as NVIDIA documents for 4-D DivisiveNormalization, matches CPU forward and both gradients",
+   "status": "verified"
+  },
+  "cudnnFindConvolutionBackwardDataAlgorithm": {
+   "evidence": "returns ranked algorithms; the top forward choice reproduces torch.conv2d",
+   "status": "verified"
+  },
+  "cudnnFindConvolutionBackwardFilterAlgorithm": {
+   "evidence": "returns ranked algorithms; the top forward choice reproduces torch.conv2d",
+   "status": "verified"
+  },
+  "cudnnFindConvolutionForwardAlgorithm": {
+   "evidence": "returns ranked algorithms; the top forward choice reproduces torch.conv2d",
+   "status": "verified"
+  },
+  "cudnnFusedOpsExecute": {
+   "evidence": "ops 0-3 match CPU for NCHW FP32 with ReLU or identity: conv with statistics, weight gradient, training and inference BN finalize; ops 4-6 report NOT_SUPPORTED at plan time",
+   "status": "bounded"
+  },
+  "cudnnGetActivationDescriptor": {
+   "evidence": "mode, NaN option, coefficient and swish beta round-trip",
+   "status": "verified"
+  },
+  "cudnnGetActivationDescriptorSwishBeta": {
+   "evidence": "mode, NaN option, coefficient and swish beta round-trip",
+   "status": "verified"
+  },
+  "cudnnGetAttnDescriptor": {
+   "evidence": "settings round-trip in every case",
+   "status": "verified"
+  },
+  "cudnnGetCTCLossDescriptor": {
+   "evidence": "compute type, normalization, gradient mode and label limit round-trip",
+   "status": "verified"
+  },
+  "cudnnGetCTCLossDescriptorEx": {
+   "evidence": "compute type, normalization, gradient mode and label limit round-trip",
+   "status": "verified"
+  },
+  "cudnnGetCTCLossDescriptor_v8": {
+   "evidence": "compute type, normalization, gradient mode and label limit round-trip",
+   "status": "verified"
+  },
+  "cudnnGetCTCLossDescriptor_v9": {
+   "evidence": "compute type, normalization, gradient mode and label limit round-trip",
+   "status": "verified"
+  },
+  "cudnnGetCallback": {
+   "evidence": "error severity callback fires with status, device and user data; mask 0 silences it",
+   "status": "verified"
+  },
+  "cudnnGetConvolution2dDescriptor": {
+   "evidence": "values round-trip from the setters; output dims match torch.conv2d",
+   "status": "verified"
+  },
+  "cudnnGetConvolutionGroupCount": {
+   "evidence": "values round-trip from the setters; output dims match torch.conv2d",
+   "status": "verified"
+  },
+  "cudnnGetConvolutionMathType": {
+   "evidence": "values round-trip from the setters; output dims match torch.conv2d",
+   "status": "verified"
+  },
+  "cudnnGetConvolutionNdDescriptor": {
+   "evidence": "values round-trip from the setters; output dims match torch.conv2d",
+   "status": "verified"
+  },
+  "cudnnGetConvolutionNdForwardOutputDim": {
+   "evidence": "values round-trip from the setters; output dims match torch.conv2d",
+   "status": "verified"
+  },
+  "cudnnGetConvolutionReorderType": {
+   "evidence": "values round-trip from the setters; output dims match torch.conv2d",
+   "status": "verified"
+  },
+  "cudnnGetDropoutDescriptor": {
+   "evidence": "probability, state pointer and seed round-trip",
+   "status": "verified"
+  },
+  "cudnnGetFilter4dDescriptor": {
+   "evidence": "shapes, strides and byte counts match the descriptors",
+   "status": "verified"
+  },
+  "cudnnGetFilterSizeInBytes": {
+   "evidence": "shapes, strides and byte counts match the descriptors",
+   "status": "verified"
+  },
+  "cudnnGetFoldedConvBackwardDataDescriptors": {
+   "evidence": "unit stride: folded descriptors equal the inputs and the transforms are identity; strided folding returns NOT_SUPPORTED",
+   "status": "bounded"
+  },
+  "cudnnGetFusedOpsConstParamPackAttribute": {
+   "evidence": "every label round-trips through set and get",
+   "status": "verified"
+  },
+  "cudnnGetFusedOpsVariantParamPackAttribute": {
+   "evidence": "every label round-trips through set and get",
+   "status": "verified"
+  },
+  "cudnnGetLRNDescriptor": {
+   "evidence": "settings round-trip; invalid windows rejected",
+   "status": "verified"
+  },
+  "cudnnGetMaxDeviceVersion": {
+   "evidence": "returns 860, the sm_86 device code in this build",
+   "status": "verified"
+  },
+  "cudnnGetMultiHeadAttnBuffers": {
+   "evidence": "training and inference sizes used by every case above",
+   "status": "verified"
+  },
+  "cudnnGetMultiHeadAttnWeights": {
+   "evidence": "weight blocks and descriptors located per kind; bias kinds return NULL when biases are disabled",
+   "status": "verified"
+  },
+  "cudnnGetNormalizationBackwardWorkspaceSize": {
+   "evidence": "per-channel and per-activation normalization with group count 1 match F.batch_norm forward, running statistics and autograd; group counts above 1 report NOT_SUPPORTED (accepted limit)",
+   "status": "bounded"
+  },
+  "cudnnGetNormalizationForwardTrainingWorkspaceSize": {
+   "evidence": "per-channel and per-activation normalization with group count 1 match F.batch_norm forward, running statistics and autograd; group counts above 1 report NOT_SUPPORTED (accepted limit)",
+   "status": "bounded"
+  },
+  "cudnnGetNormalizationTrainingReserveSpaceSize": {
+   "evidence": "per-channel and per-activation normalization with group count 1 match F.batch_norm forward, running statistics and autograd; group counts above 1 report NOT_SUPPORTED (accepted limit)",
+   "status": "bounded"
+  },
+  "cudnnGetOpTensorDescriptor": {
+   "evidence": "operation and NaN option round-trip",
+   "status": "verified"
+  },
+  "cudnnGetPooling2dDescriptor": {
+   "evidence": "window, padding and stride round-trip; output dims match torch.max_pool2d and max_pool3d",
+   "status": "verified"
+  },
+  "cudnnGetPooling2dForwardOutputDim": {
+   "evidence": "window, padding and stride round-trip; output dims match torch.max_pool2d and max_pool3d",
+   "status": "verified"
+  },
+  "cudnnGetPoolingNdDescriptor": {
+   "evidence": "window, padding and stride round-trip; output dims match torch.max_pool2d and max_pool3d",
+   "status": "verified"
+  },
+  "cudnnGetPoolingNdForwardOutputDim": {
+   "evidence": "window, padding and stride round-trip; output dims match torch.max_pool2d and max_pool3d",
+   "status": "verified"
+  },
+  "cudnnGetRNNDataDescriptor": {
+   "evidence": "round-trip every accepted setting; layers, directions, projection size, layout, per-sequence lengths and padding fill are checked in verify_rnn_v8.py",
+   "status": "verified"
+  },
+  "cudnnGetRNNDescriptor_v8": {
+   "evidence": "round-trip every accepted setting; layers, directions, projection size, layout, per-sequence lengths and padding fill are checked in verify_rnn_v8.py",
+   "status": "verified"
+  },
+  "cudnnGetReduceTensorDescriptor": {
+   "evidence": "workspace size is zero; index size is 4 bytes per output when indices are requested; settings round-trip",
+   "status": "verified"
+  },
+  "cudnnGetReductionIndicesSize": {
+   "evidence": "workspace size is zero; index size is 4 bytes per output when indices are requested; settings round-trip",
+   "status": "verified"
+  },
+  "cudnnGetReductionWorkspaceSize": {
+   "evidence": "workspace size is zero; index size is 4 bytes per output when indices are requested; settings round-trip",
+   "status": "verified"
+  },
+  "cudnnGetSeqDataDescriptor": {
+   "evidence": "dims, axes, lengths and FP16 padding round-trip; malformed descriptors and data types that differ from the attention descriptor are rejected",
+   "status": "verified"
+  },
+  "cudnnGetTensor4dDescriptor": {
+   "evidence": "shapes, strides and byte counts match the descriptors",
+   "status": "verified"
+  },
+  "cudnnGetTensorSizeInBytes": {
+   "evidence": "shapes, strides and byte counts match the descriptors",
+   "status": "verified"
+  },
+  "cudnnGetTensorTransformDescriptor": {
+   "evidence": "pads, fold and direction round-trip; destination shape and size match",
+   "status": "verified"
+  },
+  "cudnnGraphVersionCheck": {
+   "evidence": "library version matches every sub-library check",
+   "status": "verified"
+  },
+  "cudnnIm2Col": {
+   "evidence": "matches torch unfold, laid out [N, C*R*S, P*Q], for cross-correlation and (mirrored taps) convolution descriptors",
+   "status": "verified"
+  },
+  "cudnnInitTransformDest": {
+   "evidence": "pads, fold and direction round-trip; destination shape and size match",
+   "status": "verified"
+  },
+  "cudnnLRNCrossChannelBackward": {
+   "evidence": "odd windows match torch local_response_norm, and even windows match NVIDIA's documented look-behind/look-ahead window, in forward and autograd",
+   "status": "verified"
+  },
+  "cudnnLRNCrossChannelForward": {
+   "evidence": "odd windows match torch local_response_norm, and even windows match NVIDIA's documented look-behind/look-ahead window, in forward and autograd",
+   "status": "verified"
+  },
+  "cudnnMakeFusedOpsPlan": {
+   "evidence": "ops 0-3 match CPU for NCHW FP32 with ReLU or identity: conv with statistics, weight gradient, training and inference BN finalize; ops 4-6 report NOT_SUPPORTED at plan time",
+   "status": "bounded"
+  },
+  "cudnnMultiHeadAttnBackwardData": {
+   "evidence": "forward, data and weight gradients (SET and ADD) and single-step inference match CPU autograd over 3 layouts, beams, both query maps, biases, windows, lengths and residuals, in FP32 and in FP16 with FP16 or FP32 compute precision (FP32 accumulation); bounded to all projections enabled and no dropout",
+   "status": "bounded"
+  },
+  "cudnnMultiHeadAttnBackwardWeights": {
+   "evidence": "forward, data and weight gradients (SET and ADD) and single-step inference match CPU autograd over 3 layouts, beams, both query maps, biases, windows, lengths and residuals, in FP32 and in FP16 with FP16 or FP32 compute precision (FP32 accumulation); bounded to all projections enabled and no dropout",
+   "status": "bounded"
+  },
+  "cudnnMultiHeadAttnForward": {
+   "evidence": "forward, data and weight gradients (SET and ADD) and single-step inference match CPU autograd over 3 layouts, beams, both query maps, biases, windows, lengths and residuals, in FP32 and in FP16 with FP16 or FP32 compute precision (FP32 accumulation); bounded to all projections enabled and no dropout",
+   "status": "bounded"
+  },
+  "cudnnNormalizationBackward": {
+   "evidence": "per-channel and per-activation normalization with group count 1 match F.batch_norm forward, running statistics and autograd; group counts above 1 report NOT_SUPPORTED (accepted limit)",
+   "status": "bounded"
+  },
+  "cudnnNormalizationForwardInference": {
+   "evidence": "per-channel and per-activation normalization with group count 1 match F.batch_norm forward, running statistics and autograd; group counts above 1 report NOT_SUPPORTED (accepted limit)",
+   "status": "bounded"
+  },
+  "cudnnNormalizationForwardTraining": {
+   "evidence": "per-channel and per-activation normalization with group count 1 match F.batch_norm forward, running statistics and autograd; group counts above 1 report NOT_SUPPORTED (accepted limit)",
+   "status": "bounded"
+  },
+  "cudnnOpTensor": {
+   "evidence": "ADD, MUL, MIN, MAX and SQRT with broadcasting, and NOT as the documented negation of A, match CPU",
+   "status": "verified"
+  },
+  "cudnnOpsVersionCheck": {
+   "evidence": "library version matches every sub-library check",
+   "status": "verified"
+  },
+  "cudnnPoolingBackward": {
+   "evidence": "max and both average modes match CPU autograd",
+   "status": "verified"
+  },
+  "cudnnQueryRuntimeError": {
+   "evidence": "raw, nonblocking and blocking modes report success after the stream drains; bad tag or mode rejected",
+   "status": "verified"
+  },
+  "cudnnRNNGetClip_v8": {
+   "evidence": "LSTM cell clamp matches CPU forward, data and weight gradients; settings round-trip; non-LSTM and inverted bounds rejected",
+   "status": "verified"
+  },
+  "cudnnRNNGetClip_v9": {
+   "evidence": "LSTM cell clamp matches CPU forward, data and weight gradients; settings round-trip; non-LSTM and inverted bounds rejected",
+   "status": "verified"
+  },
+  "cudnnRNNSetClip_v8": {
+   "evidence": "LSTM cell clamp matches CPU forward, data and weight gradients; settings round-trip; non-LSTM and inverted bounds rejected",
+   "status": "verified"
+  },
+  "cudnnRNNSetClip_v9": {
+   "evidence": "LSTM cell clamp matches CPU forward, data and weight gradients; settings round-trip; non-LSTM and inverted bounds rejected",
+   "status": "verified"
+  },
+  "cudnnReduceTensor": {
+   "evidence": "all 9 reductions over any dims match CPU, including MUL_NO_ZEROS; MIN and MAX return flattened indices relative to the reduced dims; indices for other reductions report NOT_SUPPORTED",
+   "status": "verified"
+  },
+  "cudnnReorderFilterAndBias": {
+   "evidence": "identity layout copy of filter and optional bias; TinyDNN kernels have no INT8x32 interleaved layout to reorder into",
+   "status": "bounded"
+  },
+  "cudnnScaleTensor": {
+   "evidence": "fill, scale, broadcast add and alpha/beta copy match CPU",
+   "status": "verified"
+  },
+  "cudnnSetActivationDescriptorSwishBeta": {
+   "evidence": "mode, NaN option, coefficient and swish beta round-trip",
+   "status": "verified"
+  },
+  "cudnnSetAttnDescriptor": {
+   "evidence": "FP32 and FP16 settings round-trip; FP64, FP32 data with FP16 compute, zero projections and dropout report NOT_SUPPORTED",
+   "status": "bounded"
+  },
+  "cudnnSetCallback": {
+   "evidence": "error severity callback fires with status, device and user data; mask 0 silences it",
+   "status": "verified"
+  },
+  "cudnnSetConvolutionReorderType": {
+   "evidence": "values round-trip from the setters; output dims match torch.conv2d",
+   "status": "verified"
+  },
+  "cudnnSetFusedOpsConstParamPackAttribute": {
+   "evidence": "every label round-trips through set and get",
+   "status": "verified"
+  },
+  "cudnnSetFusedOpsVariantParamPackAttribute": {
+   "evidence": "every label round-trips through set and get",
+   "status": "verified"
+  },
+  "cudnnSetLRNDescriptor": {
+   "evidence": "settings round-trip; invalid windows rejected",
+   "status": "verified"
+  },
+  "cudnnSetOpTensorDescriptor": {
+   "evidence": "ADD, MUL, MIN, MAX and SQRT with broadcasting, and NOT as the documented negation of A, match CPU",
+   "status": "verified"
+  },
+  "cudnnSetPoolingNdDescriptor": {
+   "evidence": "2-D and 3-D windows; 3-D max and both average modes match max_pool3d and avg_pool3d forward and autograd on packed NCDHW FP32",
+   "status": "verified"
+  },
+  "cudnnSetReduceTensorDescriptor": {
+   "evidence": "all 9 reductions over any dims match CPU, including MUL_NO_ZEROS; MIN and MAX return flattened indices relative to the reduced dims; indices for other reductions report NOT_SUPPORTED",
+   "status": "verified"
+  },
+  "cudnnSetSeqDataDescriptor": {
+   "evidence": "dims, axes, lengths and FP16 padding round-trip; malformed descriptors and data types that differ from the attention descriptor are rejected",
+   "status": "verified"
+  },
+  "cudnnSetTensor": {
+   "evidence": "fill, scale, broadcast add and alpha/beta copy match CPU",
+   "status": "verified"
+  },
+  "cudnnSetTensor4dDescriptorEx": {
+   "evidence": "packed NCHW strides only; other strides report NOT_SUPPORTED",
+   "status": "bounded"
+  },
+  "cudnnSetTensorNdDescriptorEx": {
+   "evidence": "packed NCHW strides only; other strides report NOT_SUPPORTED",
+   "status": "bounded"
+  },
+  "cudnnSetTensorTransformDescriptor": {
+   "evidence": "NCHW padding matches F.pad with alpha/beta; fold factors other than 1 report NOT_SUPPORTED",
+   "status": "bounded"
+  },
+  "cudnnSoftmaxBackward": {
+   "evidence": "fast, accurate and log softmax over instance and channel modes match CPU forward and autograd",
+   "status": "verified"
+  },
+  "cudnnSoftmaxForward": {
+   "evidence": "fast, accurate and log softmax over instance and channel modes match CPU forward and autograd",
+   "status": "verified"
+  },
+  "cudnnTransformFilter": {
+   "evidence": "NCHW padding matches F.pad with alpha/beta; fold factors other than 1 report NOT_SUPPORTED",
+   "status": "bounded"
+  },
+  "cudnnTransformTensor": {
+   "evidence": "fill, scale, broadcast add and alpha/beta copy match CPU",
+   "status": "verified"
+  },
+  "cudnnTransformTensorEx": {
+   "evidence": "NCHW padding matches F.pad with alpha/beta; fold factors other than 1 report NOT_SUPPORTED",
+   "status": "bounded"
+  }
+ }
+}
