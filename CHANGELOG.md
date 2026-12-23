@@ -6,6 +6,15 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [25] - 23 December 2026
+
+Hand-built CUDA graphs.
+
+### Added
+
+- cudaGraphCreate and node APIs; cudaStreamBeginCaptureToGraph; executable updates.
+- Graph population and update verified.
+
 ## [24] - 23 December 2026
 
 Memory pools and cudaMallocAsync.
@@ -174,6 +183,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[25]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-25
 [24]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-24
 [23]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-23
 [22]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-22

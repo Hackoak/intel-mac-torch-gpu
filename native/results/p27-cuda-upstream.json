@@ -1,0 +1,104 @@
+{
+ "scope": "Upstream PyTorch 2.8 test_cuda.py memory, stream and graph tests on CUDA (P2.7 27-A, 27-C)",
+ "filter": "-k memory -k stream -k graph -k caching -k allocator -k empty_cache",
+ "native_backend_with_27A_runtime": {
+  "ran": 31,
+  "summary": "FAILED (failures=2, errors=3, skipped=1, expected failures=3)",
+  "failed": [
+   "test_caching_allocator_record_stream_oom",
+   "test_cuda_graph_allocator_propagates_stream",
+   "test_graph_concurrent_replay",
+   "test_graph_make_graphed_callables_without_amp_allow_unused_input",
+   "test_graph_rng_distributions"
+  ]
+ },
+ "cudaMallocAsync_backend_with_27A_runtime": {
+  "ran": 31,
+  "summary": "FAILED (failures=2, errors=3, skipped=2, expected failures=3)",
+  "failed": [
+   "test_cuda_graph_allocator_propagates_stream",
+   "test_get_per_process_memory_fraction",
+   "test_graph_capture_oom",
+   "test_graph_make_graphed_callables_without_amp_allow_unused_input",
+   "test_graph_rng_distributions"
+  ]
+ },
+ "native_backend_with_27C_runtime": {
+  "ran": 31,
+  "summary": "FAILED (failures=2, errors=3, skipped=1, expected failures=3)",
+  "failed": [
+   "test_caching_allocator_record_stream_oom",
+   "test_cuda_graph_allocator_propagates_stream",
+   "test_graph_concurrent_replay",
+   "test_graph_make_graphed_callables_without_amp_allow_unused_input",
+   "test_graph_rng_distributions"
+  ]
+ },
+ "async_only_failures_note": "get_per_process_memory_fraction divides the allocator's UINT64_MAX no-limit value by total memory; the capture-OOM message is cut where the int8 device index prints as NUL. Both come from PyTorch's async allocator, not the runtime.",
+ "shared_failures_note": "test_graph_concurrent_replay expects a race (C-2); make_graphed_callables_without_amp_allow_unused_input misses 1e-5 by up to 1.75e-5 on 591 of 4,194,304 elements; record_stream_oom, graph_allocator_propagates_stream and graph_rng_distributions fail with a bare tinycudart error (undiagnosed, 27-D candidates).",
+ "date": "2026-12-23",
+ "correction_2026_12_23": "The 31-test runs above stopped early: test_graph_rng_distributions hung the GPU in torch.poisson (cvta.param, fixed in 27-D) and the suite terminated. With the 27-D runtime fixes the same filter runs 64 tests.",
+ "native_backend_with_27D_runtime": {
+  "ran": 64,
+  "summary": "FAILED (failures=4, errors=4, skipped=2, expected failures=3)",
+  "fixed_by_27D": [
+   "test_caching_allocator_record_stream_oom",
+   "test_cuda_graph_allocator_propagates_stream",
+   "test_graph_rng_distributions"
+  ],
+  "failed": {
+   "test_graph_rng_functional": "P2.6 routing: eager FP32 dropout (>=256 elements) uses TinyDNN's cuDNN dropout and its own generator; captured dropout uses PyTorch's Philox kernel, so the masks differ (passes with torch.backends.cudnn.enabled=False). Fails identically on wheel 25.",
+   "test_graph_timing": "Fixed later in 27-D (held uploads; event record nodes) - see native_backend_with_27D_runtime_2.",
+   "test_graph_external_wait_and_record_cuda": "Needs NVRTC (dlopen libnvrtc.so) - 27-H.",
+   "test_record_stream_on_shifted_view": "stream_alloc.synchronize() waits for the sleeping stream too on one in-order queue, so the block is legitimately free (C-2). Fails identically on wheel 25.",
+   "test_graph_concurrent_replay": "C-2 (expects a race).",
+   "test_graph_make_graphed_callables_without_amp_allow_unused_input": "Misses 1e-5 tolerance by up to 1.75e-5 (unchanged).",
+   "test_allocator_fuzz (TestCudaMallocAsync)": "Failed only after test_graph_timing's stall; pass in native_backend_with_27D_runtime_2.",
+   "test_matmul_memory_use": "Failed only after test_graph_timing's stall; pass in native_backend_with_27D_runtime_2."
+  }
+ },
+ "native_backend_with_27D_runtime_2": {
+  "date": "2026-12-24",
+  "runtime": "27-D candidate: parameter addresses, OOM status, held uploads, event record nodes, kernel node params and attributes",
+  "ran": 102,
+  "summary": "FAILED (failures=4, errors=5, skipped=10, expected failures=3)",
+  "note": "The 64-test run was still cut short: test_graph_timing's stall (held uploads into freed memory) ended it. With that fixed the same filter runs 102 tests.",
+  "fixed_since_wheel25": [
+   "test_caching_allocator_record_stream_oom",
+   "test_cuda_graph_allocator_propagates_stream",
+   "test_graph_rng_distributions",
+   "test_graph_timing"
+  ],
+  "failed": {
+   "test_graph_rng_functional": "D-1: eager FP32 dropout uses TinyDNN's generator, captured dropout PyTorch's Philox (decision needed).",
+   "test_graph_external_wait_and_record_cuda": "Needs NVRTC (dlopen libnvrtc.so) - 27-H.",
+   "test_mempool_empty_cache_inactive, test_mempool_limited_memory_with_allocator, test_mempool_with_allocator": "Their pluggable allocator calls cudaMallocManaged; managed (unified) memory is not implemented (not a P2.7 item). Same on wheel 25. In this run they also lacked ninja on PATH; rerun with it, they reach cudaMallocManaged.",
+   "test_graph_concurrent_replay": "C-2 (expects a race on one in-order queue).",
+   "test_graph_make_graphed_callables_without_amp_allow_unused_input": "Misses 1e-5 tolerance by up to 1.75e-5 (unchanged).",
+   "test_record_stream_on_shifted_view": "C-2: stream synchronize waits for the sleeping stream too, so the block is legitimately free.",
+   "test_memory_profiler_viz (TestCudaMallocAsync)": "Asserts 'test_cuda.py' appears in the plot's Python stack text; fails alone on wheel 25 too; not investigated."
+  },
+  "passing_after_stall_fix": [
+   "test_allocator_fuzz (TestCudaMallocAsync)",
+   "test_matmul_memory_use"
+  ],
+  "rerun_2026_12_24": "Rerun after the capture-accounting and stale-attribute fixes: the same 102 results; suite clean of clean_verify's capture warnings."
+ },
+ "wheel27": {
+  "date": "2026-12-24",
+  "wheel_sha256": "c21aa8ee05a5c0238ad3ac1fb9a5bacdfb1884e717dd2407832a406df58ee35c",
+  "ran": 102,
+  "summary": "FAILED (failures=3, errors=1, skipped=10, expected failures=3)",
+  "now_passing": [
+   "test_graph_rng_functional (D-1)",
+   "TestMemPool x3 (managed memory, 27-L)",
+   "test_graph_make_graphed_callables_without_amp_allow_unused_input"
+  ],
+  "failed": {
+   "test_graph_external_wait_and_record_cuda": "H-6: dlopens libnvrtc.so by its Linux name",
+   "test_graph_concurrent_replay": "C-2",
+   "test_record_stream_on_shifted_view": "C-2",
+   "test_memory_profiler_viz": "Python stack text; also fails on wheel 25"
+  }
+ }
+}
