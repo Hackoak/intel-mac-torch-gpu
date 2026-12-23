@@ -6,6 +6,14 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [18] - 23 December 2026
+
+FP16 multi-head attention.
+
+### Added
+
+- FP16 multi-head attention (`cudnnMultiHeadAttnForward` and backward).
+
 ## [17] - 23 December 2026
 
 All 220 cuDNN functions exported.
@@ -108,6 +116,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[18]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-18
 [17]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-17
 [16]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-16
 [15]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-15
