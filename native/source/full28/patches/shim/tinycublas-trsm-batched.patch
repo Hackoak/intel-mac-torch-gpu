@@ -1,0 +1,40 @@
+--- a/vendor/macuda/cuda-shim/libtinycublas/cublas.c	2026-12-23 11:21:24
++++ b/vendor/macuda/cuda-shim/libtinycublas/cublas.c	2026-12-23 11:21:24
+@@ -325,23 +325,5 @@
+   (void)algo; int in, out; if (gemm_contract(At, Bt, Ct, ct, &in, &out)) return CUBLAS_STATUS_NOT_SUPPORTED;
+   return batched(h,ta,tb,m,n,k,cublas_scalar(alpha,ct),A,lda,B,ldb,cublas_scalar(beta,ct),C,ldc,batch,in,out);
+ }
+-cublasStatus_t cublasStrsmBatched(cublasHandle_t h, cublasSideMode_t side, cublasFillMode_t uplo, cublasOperation_t trans, cublasDiagType_t diag,
+-    int m,int n, const float* alpha, const float* const A[],int lda, float* const B[],int ldb, int batch){
+-  // the case ggml issues (solve_tri.cu): X * A = alpha * B with A upper-triangular, in place in B. Others are not needed yet.
+-  if (side!=CUBLAS_SIDE_RIGHT || uplo!=CUBLAS_FILL_MODE_UPPER || trans!=CUBLAS_OP_N || diag!=CUBLAS_DIAG_NON_UNIT) return CUBLAS_STATUS_NOT_SUPPORTED;
+-  tinynv_kernel_t kern=tinycublas_kernel("tinyblas_trsm_rupn_f32"); if (!kern) return CUBLAS_STATUS_NOT_INITIALIZED;
+-  if (batch<=0) return CUBLAS_STATUS_SUCCESS;
+-  tinynv_stream_t s=((struct tinyblas_handle*)h)->stream;
+-  void **Ah=malloc(sizeof(void*)*batch), **Bh=malloc(sizeof(void*)*batch); cublasStatus_t rc=CUBLAS_STATUS_EXECUTION_FAILED;
+-  if (tinynv_memcpy_dtoh(s,Ah,(tinynv_devptr_t)A,sizeof(void*)*batch)==TINYNV_OK && tinynv_memcpy_dtoh(s,Bh,(tinynv_devptr_t)B,sizeof(void*)*batch)==TINYNV_OK && tinynv_stream_sync(s)==TINYNV_OK){
+-    rc=CUBLAS_STATUS_SUCCESS;
+-    for (int i=0;i<batch && rc==CUBLAS_STATUS_SUCCESS;i++){
+-      struct __attribute__((packed)) { uint64_t A,X; int32_t k,n,lda,ldb; float alpha; } p={ (uint64_t)Ah[i],(uint64_t)Bh[i], m,n,lda,ldb,*alpha };
+-      unsigned bx=256, gx=(unsigned)((m+255)/256);
+-      if (tinycudart_trace()) fprintf(stderr,"[trace] launch tinyblas_trsm_rupn_f32 grid=(%u,1,1) block=(%u,1,1) k=%d n=%d batch %d/%d\n",gx,bx,m,n,i+1,batch);
+-      tinycudart_count_launch("tinyblas_trsm_rupn_f32");
+-      if (blas_launch(s,kern, "tinyblas_trsm_rupn_f32", gx,1,1, bx,1,1, &p, sizeof(p))!=TINYNV_OK) rc=CUBLAS_STATUS_EXECUTION_FAILED;
+-    }
+-  }
+-  free(Ah); free(Bh); return rc;
+-}
++// LocalLLM: cublas{S,D,C,Z}trsmBatched are implemented generally in
++// libcublas (native/source/full28/blas_solve.cu).
+--- a/vendor/macuda/cuda-shim/test/link_smoke.c	2026-12-23 11:22:36
++++ b/vendor/macuda/cuda-shim/test/link_smoke.c	2026-12-23 11:22:36
+@@ -87,8 +87,7 @@
+   { // batched triangular solve: the pointer arrays live in device memory, so they go through cudaMalloc too
+     void *Aarr, *Barr; cudaMalloc(&Aarr, 2 * sizeof(void*)); cudaMalloc(&Barr, 2 * sizeof(void*));
+     void *ptrs[2] = { A, B }; cudaMemcpy(Aarr, ptrs, sizeof ptrs, cudaMemcpyHostToDevice); cudaMemcpy(Barr, ptrs, sizeof ptrs, cudaMemcpyHostToDevice);
+-    CHECK(cublasStrsmBatched(h, CUBLAS_SIDE_RIGHT, CUBLAS_FILL_MODE_UPPER, CUBLAS_OP_N, CUBLAS_DIAG_NON_UNIT, 4, 4, &alpha, (const float * const *)Aarr, 4, (float * const *)Barr, 4, 2) == CUBLAS_STATUS_SUCCESS, "StrsmBatched");
+-    CHECK(cublasStrsmBatched(h, CUBLAS_SIDE_LEFT, CUBLAS_FILL_MODE_UPPER, CUBLAS_OP_N, CUBLAS_DIAG_NON_UNIT, 4, 4, &alpha, (const float * const *)Aarr, 4, (float * const *)Barr, 4, 2) == CUBLAS_STATUS_NOT_SUPPORTED, "StrsmBatched refuses the unimplemented side");
++    // LocalLLM: cublasStrsmBatched moved to libcublas (blas_solve.cu) and is checked there.
+   }
+   { // f16-output GemmEx: the path that was wrong (Ctype=CUDA_R_16F, ggml-cuda.cu:1397). Value-checked on a real device
+     // against a reference built from the SAME f16-rounded inputs (the GPU reads f16, accumulates f32), two-sided tolerance.

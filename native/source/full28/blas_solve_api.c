@@ -1,0 +1,51 @@
+// Public cuBLAS names for the solver entry points in blas_solve.cu (plain C, so
+// the declarations are host-only like the real library).
+#include <cublas_v2.h>
+cublasStatus_t tinyblas_Strsm_v2(cublasHandle_t, cublasSideMode_t, cublasFillMode_t, cublasOperation_t, cublasDiagType_t, int, int, const float *, const float *, int, float *, int);
+cublasStatus_t cublasStrsm_v2(cublasHandle_t h, cublasSideMode_t s, cublasFillMode_t u, cublasOperation_t t, cublasDiagType_t d, int m, int n, const float *a, const float *A, int lda, float *B, int ldb) { return tinyblas_Strsm_v2(h, s, u, t, d, m, n, a, A, lda, B, ldb); }
+cublasStatus_t tinyblas_StrsmBatched(cublasHandle_t, cublasSideMode_t, cublasFillMode_t, cublasOperation_t, cublasDiagType_t, int, int, const float *, const float *const[], int, float *const[], int, int);
+cublasStatus_t cublasStrsmBatched(cublasHandle_t h, cublasSideMode_t s, cublasFillMode_t u, cublasOperation_t t, cublasDiagType_t d, int m, int n, const float *a, const float *const A[], int lda, float *const B[], int ldb, int batch) { return tinyblas_StrsmBatched(h, s, u, t, d, m, n, a, A, lda, B, ldb, batch); }
+cublasStatus_t tinyblas_SgetrfBatched(cublasHandle_t, int, float *const[], int, int *, int *, int);
+cublasStatus_t cublasSgetrfBatched(cublasHandle_t h, int n, float *const A[], int lda, int *P, int *info, int batch) { return tinyblas_SgetrfBatched(h, n, A, lda, P, info, batch); }
+cublasStatus_t tinyblas_SgetrsBatched(cublasHandle_t, cublasOperation_t, int, int, const float *const[], int, const int *, float *const[], int, int *, int);
+cublasStatus_t cublasSgetrsBatched(cublasHandle_t h, cublasOperation_t t, int n, int nrhs, const float *const A[], int lda, const int *P, float *const B[], int ldb, int *info, int batch) { return tinyblas_SgetrsBatched(h, t, n, nrhs, A, lda, P, B, ldb, info, batch); }
+cublasStatus_t tinyblas_Dtrsm_v2(cublasHandle_t, cublasSideMode_t, cublasFillMode_t, cublasOperation_t, cublasDiagType_t, int, int, const double *, const double *, int, double *, int);
+cublasStatus_t cublasDtrsm_v2(cublasHandle_t h, cublasSideMode_t s, cublasFillMode_t u, cublasOperation_t t, cublasDiagType_t d, int m, int n, const double *a, const double *A, int lda, double *B, int ldb) { return tinyblas_Dtrsm_v2(h, s, u, t, d, m, n, a, A, lda, B, ldb); }
+cublasStatus_t tinyblas_DtrsmBatched(cublasHandle_t, cublasSideMode_t, cublasFillMode_t, cublasOperation_t, cublasDiagType_t, int, int, const double *, const double *const[], int, double *const[], int, int);
+cublasStatus_t cublasDtrsmBatched(cublasHandle_t h, cublasSideMode_t s, cublasFillMode_t u, cublasOperation_t t, cublasDiagType_t d, int m, int n, const double *a, const double *const A[], int lda, double *const B[], int ldb, int batch) { return tinyblas_DtrsmBatched(h, s, u, t, d, m, n, a, A, lda, B, ldb, batch); }
+cublasStatus_t tinyblas_DgetrfBatched(cublasHandle_t, int, double *const[], int, int *, int *, int);
+cublasStatus_t cublasDgetrfBatched(cublasHandle_t h, int n, double *const A[], int lda, int *P, int *info, int batch) { return tinyblas_DgetrfBatched(h, n, A, lda, P, info, batch); }
+cublasStatus_t tinyblas_DgetrsBatched(cublasHandle_t, cublasOperation_t, int, int, const double *const[], int, const int *, double *const[], int, int *, int);
+cublasStatus_t cublasDgetrsBatched(cublasHandle_t h, cublasOperation_t t, int n, int nrhs, const double *const A[], int lda, const int *P, double *const B[], int ldb, int *info, int batch) { return tinyblas_DgetrsBatched(h, t, n, nrhs, A, lda, P, B, ldb, info, batch); }
+cublasStatus_t tinyblas_Ctrsm_v2(cublasHandle_t, cublasSideMode_t, cublasFillMode_t, cublasOperation_t, cublasDiagType_t, int, int, const cuComplex *, const cuComplex *, int, cuComplex *, int);
+cublasStatus_t cublasCtrsm_v2(cublasHandle_t h, cublasSideMode_t s, cublasFillMode_t u, cublasOperation_t t, cublasDiagType_t d, int m, int n, const cuComplex *a, const cuComplex *A, int lda, cuComplex *B, int ldb) { return tinyblas_Ctrsm_v2(h, s, u, t, d, m, n, a, A, lda, B, ldb); }
+cublasStatus_t tinyblas_CtrsmBatched(cublasHandle_t, cublasSideMode_t, cublasFillMode_t, cublasOperation_t, cublasDiagType_t, int, int, const cuComplex *, const cuComplex *const[], int, cuComplex *const[], int, int);
+cublasStatus_t cublasCtrsmBatched(cublasHandle_t h, cublasSideMode_t s, cublasFillMode_t u, cublasOperation_t t, cublasDiagType_t d, int m, int n, const cuComplex *a, const cuComplex *const A[], int lda, cuComplex *const B[], int ldb, int batch) { return tinyblas_CtrsmBatched(h, s, u, t, d, m, n, a, A, lda, B, ldb, batch); }
+cublasStatus_t tinyblas_CgetrfBatched(cublasHandle_t, int, cuComplex *const[], int, int *, int *, int);
+cublasStatus_t cublasCgetrfBatched(cublasHandle_t h, int n, cuComplex *const A[], int lda, int *P, int *info, int batch) { return tinyblas_CgetrfBatched(h, n, A, lda, P, info, batch); }
+cublasStatus_t tinyblas_CgetrsBatched(cublasHandle_t, cublasOperation_t, int, int, const cuComplex *const[], int, const int *, cuComplex *const[], int, int *, int);
+cublasStatus_t cublasCgetrsBatched(cublasHandle_t h, cublasOperation_t t, int n, int nrhs, const cuComplex *const A[], int lda, const int *P, cuComplex *const B[], int ldb, int *info, int batch) { return tinyblas_CgetrsBatched(h, t, n, nrhs, A, lda, P, B, ldb, info, batch); }
+cublasStatus_t tinyblas_Ztrsm_v2(cublasHandle_t, cublasSideMode_t, cublasFillMode_t, cublasOperation_t, cublasDiagType_t, int, int, const cuDoubleComplex *, const cuDoubleComplex *, int, cuDoubleComplex *, int);
+cublasStatus_t cublasZtrsm_v2(cublasHandle_t h, cublasSideMode_t s, cublasFillMode_t u, cublasOperation_t t, cublasDiagType_t d, int m, int n, const cuDoubleComplex *a, const cuDoubleComplex *A, int lda, cuDoubleComplex *B, int ldb) { return tinyblas_Ztrsm_v2(h, s, u, t, d, m, n, a, A, lda, B, ldb); }
+cublasStatus_t tinyblas_ZtrsmBatched(cublasHandle_t, cublasSideMode_t, cublasFillMode_t, cublasOperation_t, cublasDiagType_t, int, int, const cuDoubleComplex *, const cuDoubleComplex *const[], int, cuDoubleComplex *const[], int, int);
+cublasStatus_t cublasZtrsmBatched(cublasHandle_t h, cublasSideMode_t s, cublasFillMode_t u, cublasOperation_t t, cublasDiagType_t d, int m, int n, const cuDoubleComplex *a, const cuDoubleComplex *const A[], int lda, cuDoubleComplex *const B[], int ldb, int batch) { return tinyblas_ZtrsmBatched(h, s, u, t, d, m, n, a, A, lda, B, ldb, batch); }
+cublasStatus_t tinyblas_ZgetrfBatched(cublasHandle_t, int, cuDoubleComplex *const[], int, int *, int *, int);
+cublasStatus_t cublasZgetrfBatched(cublasHandle_t h, int n, cuDoubleComplex *const A[], int lda, int *P, int *info, int batch) { return tinyblas_ZgetrfBatched(h, n, A, lda, P, info, batch); }
+cublasStatus_t tinyblas_ZgetrsBatched(cublasHandle_t, cublasOperation_t, int, int, const cuDoubleComplex *const[], int, const int *, cuDoubleComplex *const[], int, int *, int);
+cublasStatus_t cublasZgetrsBatched(cublasHandle_t h, cublasOperation_t t, int n, int nrhs, const cuDoubleComplex *const A[], int lda, const int *P, cuDoubleComplex *const B[], int ldb, int *info, int batch) { return tinyblas_ZgetrsBatched(h, t, n, nrhs, A, lda, P, B, ldb, info, batch); }
+cublasStatus_t tinyblas_SgeqrfBatched(cublasHandle_t, int, int, float *const[], int, float *const[], int *, int);
+cublasStatus_t cublasSgeqrfBatched(cublasHandle_t h, int m, int n, float *const A[], int lda, float *const tau[], int *info, int batch) { return tinyblas_SgeqrfBatched(h, m, n, A, lda, tau, info, batch); }
+cublasStatus_t tinyblas_SgelsBatched(cublasHandle_t, cublasOperation_t, int, int, int, float *const[], int, float *const[], int, int *, int *, int);
+cublasStatus_t cublasSgelsBatched(cublasHandle_t h, cublasOperation_t t, int m, int n, int nrhs, float *const A[], int lda, float *const C[], int ldc, int *info, int *devInfo, int batch) { return tinyblas_SgelsBatched(h, t, m, n, nrhs, A, lda, C, ldc, info, devInfo, batch); }
+cublasStatus_t tinyblas_DgeqrfBatched(cublasHandle_t, int, int, double *const[], int, double *const[], int *, int);
+cublasStatus_t cublasDgeqrfBatched(cublasHandle_t h, int m, int n, double *const A[], int lda, double *const tau[], int *info, int batch) { return tinyblas_DgeqrfBatched(h, m, n, A, lda, tau, info, batch); }
+cublasStatus_t tinyblas_DgelsBatched(cublasHandle_t, cublasOperation_t, int, int, int, double *const[], int, double *const[], int, int *, int *, int);
+cublasStatus_t cublasDgelsBatched(cublasHandle_t h, cublasOperation_t t, int m, int n, int nrhs, double *const A[], int lda, double *const C[], int ldc, int *info, int *devInfo, int batch) { return tinyblas_DgelsBatched(h, t, m, n, nrhs, A, lda, C, ldc, info, devInfo, batch); }
+cublasStatus_t tinyblas_CgeqrfBatched(cublasHandle_t, int, int, cuComplex *const[], int, cuComplex *const[], int *, int);
+cublasStatus_t cublasCgeqrfBatched(cublasHandle_t h, int m, int n, cuComplex *const A[], int lda, cuComplex *const tau[], int *info, int batch) { return tinyblas_CgeqrfBatched(h, m, n, A, lda, tau, info, batch); }
+cublasStatus_t tinyblas_CgelsBatched(cublasHandle_t, cublasOperation_t, int, int, int, cuComplex *const[], int, cuComplex *const[], int, int *, int *, int);
+cublasStatus_t cublasCgelsBatched(cublasHandle_t h, cublasOperation_t t, int m, int n, int nrhs, cuComplex *const A[], int lda, cuComplex *const C[], int ldc, int *info, int *devInfo, int batch) { return tinyblas_CgelsBatched(h, t, m, n, nrhs, A, lda, C, ldc, info, devInfo, batch); }
+cublasStatus_t tinyblas_ZgeqrfBatched(cublasHandle_t, int, int, cuDoubleComplex *const[], int, cuDoubleComplex *const[], int *, int);
+cublasStatus_t cublasZgeqrfBatched(cublasHandle_t h, int m, int n, cuDoubleComplex *const A[], int lda, cuDoubleComplex *const tau[], int *info, int batch) { return tinyblas_ZgeqrfBatched(h, m, n, A, lda, tau, info, batch); }
+cublasStatus_t tinyblas_ZgelsBatched(cublasHandle_t, cublasOperation_t, int, int, int, cuDoubleComplex *const[], int, cuDoubleComplex *const[], int, int *, int *, int);
+cublasStatus_t cublasZgelsBatched(cublasHandle_t h, cublasOperation_t t, int m, int n, int nrhs, cuDoubleComplex *const A[], int lda, cuDoubleComplex *const C[], int ldc, int *info, int *devInfo, int batch) { return tinyblas_ZgelsBatched(h, t, m, n, nrhs, A, lda, C, ldc, info, devInfo, batch); }

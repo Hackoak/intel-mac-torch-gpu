@@ -1,0 +1,21 @@
+{
+  "scope": "Upstream PyTorch 2.8 test_linalg.py, CUDA tests matching the 27-E functions, on the installed build 21 wheel",
+  "ran": 359,
+  "passed": 125,
+  "skipped": 232,
+  "skip_reasons": {
+    "CUDA Backend is unsupported": 8,
+    "no MAGMA library detected": 187,
+    "test is slow; run with PYTORCH_TEST_WITH_SLOW to enable test": 21,
+    "Only runs on cpu": 8,
+    "SciPy not found": 4
+  },
+  "errors": [
+    "test_svd_lowrank_cuda_complex128",
+    "test_svd_lowrank_cuda_float64"
+  ],
+  "error_cause": "svd_lowrank sparse-input subtest calls cuSPARSE (27-F)",
+  "wheel_sha256": "676c2a930a5c1f557ff58614944d12579b8adc1a73d17bab4018f53700c5e7ff",
+  "count_source": "unittest summary line (Ran 359; FAILED errors=2, skipped=232)",
+  "skip_reasons_note": "parsed from per-test lines; interleaved output hides a few, so these counts are partial"
+}
