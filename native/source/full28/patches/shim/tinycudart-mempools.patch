@@ -1,0 +1,12 @@
+--- a/vendor/macuda/cuda-shim/libtinycudart/cudart_api.c	2026-12-23 19:13:40
++++ b/vendor/macuda/cuda-shim/libtinycudart/cudart_api.c	2026-12-23 19:13:40
+@@ -400,7 +400,8 @@
+     case cudaDevAttrPciDeviceId: case cudaDevAttrPciDomainId: case cudaDevAttrComputeMode: case cudaDevAttrEccEnabled:
+     case cudaDevAttrTccDriver: case cudaDevAttrKernelExecTimeout: case cudaDevAttrHostNativeAtomicSupported:
+     case cudaDevAttrPageableMemoryAccess: case cudaDevAttrIsMultiGpuBoard: case cudaDevAttrMultiGpuBoardGroupID:
+-    case cudaDevAttrMemoryPoolsSupported: case cudaDevAttrGPUDirectRDMASupported: *v = 0; break;
++    case cudaDevAttrGPUDirectRDMASupported: *v = 0; break;
++    case cudaDevAttrMemoryPoolsSupported: *v = 1; break; // stream-ordered pools: cudart_extra.c (P2.7 27-A)
+     default: {
+       // Refuse as before, but say so once per attribute: a library that swallows this error (CUB does) leaves no other trace.
+       static int said[512]; if ((int)a >= 0 && (int)a < 512 && !said[(int)a]) { said[(int)a] = 1;
