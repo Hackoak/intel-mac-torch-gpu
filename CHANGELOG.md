@@ -6,6 +6,14 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [21] - 23 December 2026
+
+Multi-launch LDLᵀ and batched least squares.
+
+### Added
+
+- Multi-launch sytrf and gelsBatched (E-1).
+
 ## [20] - 23 December 2026
 
 GPU linear algebra (cuSOLVER).
@@ -136,6 +144,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[21]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-21
 [20]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-20
 [19]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-19
 [18]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-18
