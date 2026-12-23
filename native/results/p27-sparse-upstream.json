@@ -1,0 +1,49 @@
+{
+ "scope": "Upstream PyTorch 2.8 sparse tests on CUDA (P2.7 27-F), wheel 21 venv with the build-22 candidate libcusparse/libcusolver/libcublas loaded through DYLD_LIBRARY_PATH; the same libraries shipped in wheel 22",
+ "test_sparse_csr": {
+  "ran": 4856,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 643,
+  "skip_reasons_top": {
+   "SciPy not found": 137,
+   "nothing to test": 96,
+   "Skipped! Inplace variant not supported!": 87,
+   "Skipped! Out not supported": 46,
+   "Only runs on cpu": 38
+  }
+ },
+ "test_sparse_csr_with_wheel21_stub": {
+  "ran": 4856,
+  "errors": 101,
+  "skipped": 643
+ },
+ "test_sparse_products": {
+  "filter": "-k test_bmm test_coalesce_transpose_mm test_dsmm test_gradcheck_mm test_hsmm test_mm test_mv test_saddmm test_sparse_addmm test_sparse_matmul test_sparse_mm test_sspaddmm test_log1p test_sparse_dense_mul",
+  "ran": 84,
+  "failures": 0,
+  "skipped": 33,
+  "skip_reasons": {
+   "NOT IMPL": 20,
+   "Only runs on cpu": 7,
+   "addmm_sparse_cuda is not implemented for BFloat16 and Half": 2,
+   "other upstream guards": 4
+  }
+ },
+ "test_linalg_27E_subset": {
+  "ran": 359,
+  "passed": 127,
+  "skipped": 232,
+  "errors": 0,
+  "note": "was 125 passed and 2 svd_lowrank errors on wheel 21; svd_lowrank also needed the E-7 QR fix"
+ },
+ "verify_sparse": 478,
+ "verify_linalg": 1410,
+ "candidate_sha256": {
+  "libcusparse.12.dylib": "7e0e2f8ae6cb715b7bbd9d6638795a1f7d20858de6091af6a03124851b51550e",
+  "libcusolver.11.dylib": "0fe2512c38ff8876549d7c9499a43d56b2535438412f92b1dccadc0e5a531707",
+  "libcublas.12.dylib": "7e718edf11d2d92429a225e07e9c9fcca9d0ca601e40bbae56f94947a64769cb"
+ },
+ "date": "2026-12-23",
+ "wheel_sha256": "8856d6681f79820f76ae5bdd3b14ee44af61a261bee391d4382a7f36e97d2600"
+}

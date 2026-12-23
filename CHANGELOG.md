@@ -6,6 +6,19 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [22] - 23 December 2026
+
+Sparse tensors (cuSPARSE).
+
+### Added
+
+- cuSPARSE: all 98 functions PyTorch imports (CSR and COO, 32- and 64-bit indices, strided batches).
+
+### Fixed
+
+- Householder QR near underflow (E-7).
+- Sparse `svd_lowrank` now runs.
+
 ## [21] - 23 December 2026
 
 Multi-launch LDLᵀ and batched least squares.
@@ -144,6 +157,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[22]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-22
 [21]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-21
 [20]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-20
 [19]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-19
