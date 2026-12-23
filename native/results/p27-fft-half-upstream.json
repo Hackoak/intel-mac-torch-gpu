@@ -1,0 +1,53 @@
+{
+ "scope": "Upstream PyTorch 2.8 test_spectral_ops.py on CUDA (P2.7 27-I)",
+ "half_precision_subset": {
+  "filter": "-k float16 -k complex32 -k half -k chalf",
+  "candidate_build_23": {
+   "ran": 165,
+   "summary": "OK",
+   "failed": []
+  },
+  "wheel_22_stub": {
+   "ran": 165,
+   "summary": "FAILED (errors=8)",
+   "failed": [
+    "test_fft_round_trip_cuda_complex32",
+    "test_fft_round_trip_cuda_float16",
+    "test_fft_type_promotion_cuda_complex32",
+    "test_fft_type_promotion_cuda_float16",
+    "test_fftn_round_trip_cuda_complex32",
+    "test_fftn_round_trip_cuda_float16",
+    "test_hfftn_cuda_float16",
+    "test_ihfftn_cuda_float16"
+   ]
+  }
+ },
+ "full_suite": {
+  "candidate_build_23": {
+   "ran": 347,
+   "summary": "FAILED (failures=2, skipped=7)",
+   "failed": [
+    "test_reference_nd__refs_fft_irfftn_cuda_complex64",
+    "test_reference_nd_fft_irfftn_cuda_complex64"
+   ]
+  },
+  "wheel_22": {
+   "ran": 347,
+   "summary": "FAILED (failures=2, errors=8, skipped=7)",
+   "failed": [
+    "test_fft_round_trip_cuda_complex32",
+    "test_fft_round_trip_cuda_float16",
+    "test_fft_type_promotion_cuda_complex32",
+    "test_fft_type_promotion_cuda_float16",
+    "test_fftn_round_trip_cuda_complex32",
+    "test_fftn_round_trip_cuda_float16",
+    "test_hfftn_cuda_float16",
+    "test_ihfftn_cuda_float16",
+    "test_reference_nd__refs_fft_irfftn_cuda_complex64",
+    "test_reference_nd_fft_irfftn_cuda_complex64"
+   ]
+  },
+  "note": "the 2 irfftn complex64 reference failures occur on both and predate 27-I"
+ },
+ "date": "2026-12-23"
+}
