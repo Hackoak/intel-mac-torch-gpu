@@ -1,0 +1,50 @@
+{
+ "scope": "P2.7 27-D: PyTorch 2.8 CUDA kernels whose PTX takes the generic address of a kernel parameter (cvta.param). Every .cu in compile_commands.json compiled device-only to PTX 8.7 with the wheel's flags (clang-cuda, sm_86).",
+ "date": "2026-12-23",
+ "translation_units": 384,
+ "compiled": 300,
+ "not_compiled": {
+  "count": 84,
+  "note": "all flash-attention sources (flash_*), which the wheel does not build (27-J)"
+ },
+ "kernels_with_cvta_param": 229,
+ "files": {
+  "aten/src/ATen/native/cuda/Distributions.cu": 88,
+  "aten/src/ATen/native/sparse/cuda/SparseSemiStructuredLinear.cu": 40,
+  "aten/src/ATen/native/sparse/cuda/SparseSemiStructuredOps.cu": 28,
+  "aten/src/ATen/native/cuda/MixedDtypesLinear.cu": 16,
+  "aten/src/ATen/native/cuda/CumprodKernel.cu": 11,
+  "aten/src/ATen/native/cuda/CumsumKernel.cu": 11,
+  "aten/src/ATen/native/cuda/UnarySpecialOpsKernel.cu": 8,
+  "aten/src/ATen/cuda/cub.cu": 6,
+  "aten/src/ATen/native/cuda/LogcumsumexpKernel.cu": 6,
+  "aten/src/ATen/native/nested/cuda/NestedTensorMatmul.cu": 5,
+  "aten/src/ATen/native/cuda/PowKernel.cu": 2,
+  "aten/src/ATen/native/cuda/RangeFactories.cu": 2,
+  "aten/src/ATen/native/cuda/chebyshev_polynomial_u.cu": 2,
+  "aten/src/ATen/native/sparse/cuda/SoftMax.cu": 2,
+  "aten/src/ATen/native/quantized/cuda/EmbeddingBag.cu": 2
+ },
+ "cause": "ptxas lowers cvta.param to a load of constant bank 0's own address from c[0x0][0x40] (sm_86) plus the parameter offset. tinynv left that word zero, so the load faulted and the launch never completed. Fixed in patches/shim/tinynv-param-address.patch.",
+ "user_ops_probed_wheel25_vs_fixed_runtime": {
+  "hung_on_wheel25_fixed_now": [
+   "torch.poisson (all floating dtypes)",
+   "torch.kaiser_window(dtype=float64)",
+   "torch.sparse.softmax"
+  ],
+  "ran_on_both": [
+   "cumsum int32/float 1-D (2^20)",
+   "cumprod int32 1-D",
+   "logcumsumexp 1-D",
+   "nonzero",
+   "randperm",
+   "pow complex128 tensor-tensor",
+   "logspace int64",
+   "special.chebyshev_polynomial_u float64",
+   "nested matmul float32"
+  ],
+  "note": "Flagged CUB scan kernels are the Policy900 instantiations, which sm_86 does not select."
+ },
+ "verifier": "native/source/full28/verify_runtime_fixes.py (23 checks; fails on wheel 25's runtime at the param_address kernel)",
+ "coverage_note": "The fix applies to every launch (normal and resident-recording paths; resident path checked with TINYNV_GRAPH_RESIDENT=1). Only the 12 probed ops listed were exercised; the CUTLASS kernels (MixedDtypesLinear, SparseSemiStructured*, NestedTensorMatmul grouped GEMM) and the quantized EmbeddingBag kernels were not."
+}

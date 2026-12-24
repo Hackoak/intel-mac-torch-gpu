@@ -1,0 +1,11 @@
+--- a/vendor/macuda/cuda-shim/libtinycudart/cudart.c	2026-12-12 02:03:11
++++ b/vendor/macuda/cuda-shim/libtinycudart/cudart.c	2026-12-23 22:01:34
+@@ -268,7 +268,7 @@
+ static int g_modules, g_kernels_total, g_resolved_total, g_renamed_total, g_matched_total;
+ static fatbin_handle_t** g_handles; static int g_nhandles, g_hcap;
+ // every driver failure is reported with the driver's own words, since ggml only ever sees "CUDA error"
+-static cudaError_t drv(const char* what, tinynv_status_t st){ if (st!=TINYNV_OK) fprintf(stderr,"[tinycudart] %s failed: %s (%s)\n", what, tinynv_status_str(st), tinynv_last_error()); return st==TINYNV_OK?cudaSuccess:cudaErrorUnknown; }
++static cudaError_t drv(const char* what, tinynv_status_t st){ if (st!=TINYNV_OK) fprintf(stderr,"[tinycudart] %s failed: %s (%s)\n", what, tinynv_status_str(st), tinynv_last_error()); return st==TINYNV_OK?cudaSuccess:st==TINYNV_ERR_OOM?cudaErrorMemoryAllocation:cudaErrorUnknown; } // OOM keeps its CUDA code: PyTorch frees its cache and retries only on cudaErrorMemoryAllocation (P2.7 27-D)
+ // TINYCUDART_TRACE=1: one line per launch / copy / fill / sync, with the kernel name and sizes -- the CUDA-API-level view of a run,
+ // which is where a wrong result is first localised to a kernel. TINYCUDART_STATS=1: at exit, launches per kernel and bytes moved.
+ static int g_trace=-1, g_stats=-1;

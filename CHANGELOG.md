@@ -6,6 +6,27 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [26] - 24 December 2026
+
+Runtime fixes and NVRTC.
+
+### Added
+
+- Kernel parameter addresses (PTX `cvta.param`) are written for every launch.
+- A full device reports out-of-memory, so PyTorch frees its cache and retries.
+- Held uploads into freed memory are dropped instead of faulting.
+- Event record nodes replay, so `torch.cuda.Event(external=True)` times a replayed graph.
+- Cross-thread capture, frees during execution and kernel attributes behave as CUDA's.
+- NVRTC and the driver API.
+
+### Fixed
+
+- `torch.poisson`, `torch.kaiser_window(dtype=float64)` and `torch.sparse.softmax` no longer hang the GPU.
+- GPU work after `torch.cuda.empty_cache()` no longer stalls for 30 s.
+- A full device reports out-of-memory, so PyTorch frees its cache and retries.
+- `torch.jit.script` CUDA functions keep working after their first call (with the toolkit and compiler VM installed).
+- Events recorded during graph capture replay, so `torch.cuda.Event(external=True)` can time a graph.
+
 ## [25] - 23 December 2026
 
 Hand-built CUDA graphs.
@@ -183,6 +204,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[26]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-26
 [25]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-25
 [24]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-24
 [23]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-23

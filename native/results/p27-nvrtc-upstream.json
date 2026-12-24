@@ -1,0 +1,24 @@
+{
+ "scope": "Upstream PyTorch 2.8 test_jit_fuser_te.py TestTEFuserStatic on CUDA (TorchScript GPU fuser, which compiles with NVRTC) - P2.7 27-H",
+ "date": "2026-12-24",
+ "wheel25": {
+  "ran": 104,
+  "summary": "FAILED (errors=62, skipped=11)",
+  "cause": "all 62 errors: 'CUDA NVRTC error: nvrtc: not supported by the macOS TinyGPU CUDA stand-in'"
+ },
+ "candidate_27H_run1": {
+  "reached": 87,
+  "ok": 77,
+  "skipped": 10,
+  "failed": 0,
+  "note": "stopped by the 90-minute timeout during test_ternary_ops: each new kernel costs ~10 s of compiler-VM boot (H-1)"
+ },
+ "candidate_27H_total": {
+  "passed": 93,
+  "skipped": 11,
+  "failed": 0,
+  "errors": 0,
+  "ran": 104,
+  "note": "test_unary_ops and test_where_ops, which had not finished at ~10 s a kernel, were run from an empty cache with the long-lived compiler guest (ptxasd.py): 862 kernels compiled in 1,231 s (about 1.4 s each), both OK."
+ }
+}

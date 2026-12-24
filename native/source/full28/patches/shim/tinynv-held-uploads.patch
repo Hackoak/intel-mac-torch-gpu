@@ -1,0 +1,95 @@
+--- a/vendor/macuda/cuda-shim/libtinynv/src/exec.c	2026-12-12 02:03:11
++++ b/vendor/macuda/cuda-shim/libtinynv/src/exec.c	2026-12-24 00:46:50
+@@ -118,6 +118,7 @@
+   return tinynv_mm_alloc_buffer(&ex->g->mm, size, host, cpu_access, uncached, force_devmem, zero, out);
+ }
+ static void exec_free_buf(tinynv_exec_t *ex, tinynv_vmap_t *m) {
++  if (m && m->va) tinynv_exec_forget_uploads(ex, m->va, m->size);   // held uploads into this buffer go with it
+   if (ex->rm) tinynv_rm_free_buffer(ex->rm, m);
+   else tinynv_vmap_free(&ex->g->mm, m);
+ }
+@@ -2016,6 +2017,31 @@
+   return 0;
+ }
+ 
++
++// HELD UPLOADS INTO MEMORY BEING UNMAPPED (P2.7 27-D, 2026-12-23). tinynv_exec_idle waits for submitted work, and its
++// flush returns at once when no launch is queued - so small host-to-device copies held for the next compute batch stay
++// held across it. A cudaFree of their destination then unmapped the range under them, the next compute batch wrote
++// them to an address with no translation, and the compute engine stopped there: "the work was never picked up". It
++// showed as upstream test_graph_timing stalling at its first torch.randn, after PyTorch freed the 2 MB block its two
++// 4-byte copies had targeted. Nothing may read freed memory, so the writes are dropped rather than sent; a span that
++// crosses the boundary keeps the part outside the range.
++void tinynv_exec_forget_uploads(tinynv_exec_t *ex, uint64_t va, uint64_t size) {
++  if (!ex || !ex->inline_pend_n || !size) return;
++  uint64_t lo = va, hi = va + size;
++  unsigned keep = 0;
++  for (unsigned i = 0; i < ex->inline_pend_n; i++) {
++    uint64_t d = ex->inline_pend[i].dst, e = d + ex->inline_pend[i].len;
++    if (e <= lo || d >= hi) { ex->inline_pend[keep++] = ex->inline_pend[i]; continue; }   // untouched
++    if (d >= lo && e <= hi) { ex->inline_forgotten_n++; continue; }                       // wholly inside: dropped
++    if (d < lo && e <= hi) ex->inline_pend[i].len = (uint32_t)(lo - d);                   // keep the head
++    else if (d >= lo && e > hi) {                                                          // keep the tail
++      ex->inline_pend[i].off += (uint32_t)(hi - d); ex->inline_pend[i].len = (uint32_t)(e - hi); ex->inline_pend[i].dst = hi;
++    }  // a span covering the whole range on both sides cannot come from one copy into one allocation; left as it is
++    ex->inline_pend[keep++] = ex->inline_pend[i];
++  }
++  ex->inline_pend_n = keep;
++  if (!keep) ex->inline_pend_bytes = 0;
++}
+ // Whether a synchronise has to wait for the engine, or only hand over what has been built.
+ //
+ // The driver answers this rather than the caller counting alongside it. A caller mirroring what the driver does can
+--- a/vendor/macuda/cuda-shim/libtinynv/src/exec.h	2026-12-12 02:03:11
++++ b/vendor/macuda/cuda-shim/libtinynv/src/exec.h	2026-12-23 23:52:01
+@@ -313,6 +313,7 @@
+ #define TINYNV_INLINE_PEND_CAP_N     128
+ #define TINYNV_INLINE_PEND_CAP_BYTES 65536
+   struct { uint64_t dst; uint32_t off, len; } inline_pend[TINYNV_INLINE_PEND_CAP_N];
++  uint64_t inline_forgotten_n;   // held uploads dropped because their destination was unmapped first
+   unsigned inline_pend_n, inline_pend_max;
+   uint32_t inline_pend_bytes, inline_pend_bytes_max;
+   uint8_t inline_pend_buf[TINYNV_INLINE_PEND_CAP_BYTES];
+@@ -581,6 +582,8 @@
+ // Wait for everything submitted so far. The caller needs this before it reads a result, before it takes away memory the
+ // engine might still be reading, and nowhere else - which is the whole point of submitting without waiting.
+ int tinynv_exec_idle(tinynv_exec_t *ex);
++// Drop held inline uploads into [va, va+size) before that range is unmapped (P2.7 27-D).
++void tinynv_exec_forget_uploads(tinynv_exec_t *ex, uint64_t va, uint64_t size);
+ int tinynv_exec_needs_wait(const tinynv_exec_t *ex);
+ void tinynv_exec_set_internal(tinynv_exec_t *ex, int on);
+ // Wait until nothing is reading staging buffer 0, so the processor may write it. Anything that fills the stage from
+--- a/vendor/macuda/cuda-shim/libtinynv/src/tinynv.c	2026-12-12 02:03:11
++++ b/vendor/macuda/cuda-shim/libtinynv/src/tinynv.c	2026-12-24 00:46:50
+@@ -700,6 +700,7 @@
+   for (int i = 0; i < TINYNV_MAX_DEVICES; i++) {
+     struct tinynv_device *d = &g_devs[i];
+     if (!m->is_loaded[i] || d->torn_down) continue;
++    if (d->booted && m->loaded[i].mem.va) tinynv_exec_forget_uploads(&d->exec, m->loaded[i].mem.va, m->loaded[i].mem.size);
+     if (d->rm) tinynv_exec_unload_rm(d->rm, &m->loaded[i]);
+ #ifdef __linux__
+     else tinynv_exec_unload(&d->gpu.mm, &m->loaded[i]);
+@@ -994,6 +995,7 @@
+       // A pointer into the middle of an allocation, or one already freed. Saying so beats freeing something else.
+       return tinynv_fail("free: %#llx is not the base of any allocation", (unsigned long long)p), TINYNV_ERR_INVALID;
+     }
++    if (d->booted) tinynv_exec_forget_uploads(&d->exec, a->va, a->map.size ? a->map.size : 1);
+     if (d->rm) tinynv_rm_free_buffer(d->rm, &a->map);
+ #ifdef __linux__
+     else tinynv_vmap_free(&d->gpu.mm, &a->map);
+@@ -1365,6 +1367,7 @@
+   pthread_mutex_lock(&d->lock);
+   // a kernel still reading or writing these pages must finish before they go back (cudaFreeHost synchronises too)
+   if (d->booted && !d->torn_down && tinynv_exec_idle(&d->exec)) { pthread_mutex_unlock(&d->lock); return TINYNV_ERR_DRIVER; }
++  if (d->booted && !d->torn_down && m->va) tinynv_exec_forget_uploads(&d->exec, m->va, m->size);
+   tinynv_rm_free_buffer(d->torn_down ? NULL : d->rm, m);
+   pthread_mutex_unlock(&d->lock);
+   free(m);
+@@ -1489,6 +1492,7 @@
+     pthread_mutex_unlock(&d->lock);
+     return TINYNV_ERR_DRIVER;
+   }
++  if (d->booted) tinynv_exec_forget_uploads(&d->exec, (uint64_t)va, size);
+   int rc = tinynv_rm_mem_unmap(d->rm, (uint64_t)va, size);
+   pthread_mutex_unlock(&d->lock);
+   return rc ? TINYNV_ERR_INVALID : TINYNV_OK;

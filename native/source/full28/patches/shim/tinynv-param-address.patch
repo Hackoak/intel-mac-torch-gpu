@@ -1,0 +1,34 @@
+--- a/vendor/macuda/cuda-shim/libtinynv/src/exec.c	2026-12-12 02:03:11
++++ b/vendor/macuda/cuda-shim/libtinynv/src/exec.c	2026-12-23 22:14:20
+@@ -2434,6 +2434,15 @@
+   return 0;
+ }
+ 
++// Constant bank 0's own address, at byte 0x40 on Ampere. A kernel that takes the address of one of its by-value
++// parameters (PTX cvta.param, which LLVM emits from PTX 7.7 for a byval argument whose address escapes, e.g. into a
++// functor's out-of-line operator()) is compiled by ptxas to ULDC.64 c[0x0][0x40] + param offset and a generic load.
++// NVIDIA's driver writes the bank's address there; left at zero, the load faults and the launch never completes.
++// Measured 2026-12-23 by disassembling the same kernel at PTX 8.7 and 7.6 (P2.7 27-D: torch.poisson hung).
++static void cbuf0_self(uint8_t *cbuf0, int v3, uint64_t va) {
++  if (v3) memcpy(cbuf0 + 0x40, &va, sizeof va);
++}
++
+ // TINYNV_GRAPH_RESIDENT: a launch while a token is being recorded goes into the recording's own region - the same
+ // descriptor, at an address the engine will read on every replay - and is linked to the one before it. Nothing is
+ // reserved on the timeline and nothing is handed over: the whole token becomes one chain, sealed and run by
+@@ -2474,6 +2483,7 @@
+   memcpy(host, q.b, TINYNV_QMD_BYTES);
+   memset(host + TINYNV_QMD_BYTES, 0, slot - TINYNV_QMD_BYTES);
+   tinynv_qmd_cbuf0((uint32_t *)(host + slot), cbuf0_bytes / 4, q.v3, TINYNV_SHARED_WINDOW, TINYNV_LOCAL_WINDOW, grid, block);
++  cbuf0_self(host + slot, q.v3, qmd_va + slot);
+   if (params_len) memcpy(host + slot + k->param_base, params, params_len);
+   r->prev_qmd = q;
+   r->prev_host = host;
+@@ -2614,6 +2624,7 @@
+ 
+   memset(host + TINYNV_QMD_BYTES, 0, slot - TINYNV_QMD_BYTES);
+   tinynv_qmd_cbuf0((uint32_t *)(host + slot), cbuf0_bytes / 4, q.v3, TINYNV_SHARED_WINDOW, TINYNV_LOCAL_WINDOW, grid, block);
++  cbuf0_self(host + slot, q.v3, qmd_va + slot);
+   if (params_len) memcpy(host + slot + k->param_base, params, params_len);
+ 
+   // Held, not handed over: the next launch still has to be able to write its address into this descriptor. The bytes

@@ -1,0 +1,29 @@
+--- a/vendor/macuda/cuda-shim/libtinycudart/cudart_api.c	2026-12-12 02:03:11
++++ b/vendor/macuda/cuda-shim/libtinycudart/cudart_api.c	2026-12-24 16:16:26
+@@ -322,7 +322,15 @@
+ }
+ cudaError_t cudaMemsetAsync(void *p, int v, size_t n, cudaStream_t s) { if (n && (host_not_device(p) ? refuse_host_as_device("memset", p, NULL, n, -1, p) : past_end(p, n) ? refuse_past_end("memset", p, NULL, n, -1, p) : 0)) return E(cudaErrorInvalidValue); if (tinycudart_capturing_nv(st(s))) return tinycudart_capture_memset(p, v, n); double _t0=tinycudart_now_ns(); cudaError_t _r; { TRACE("memsetAsync %zu bytes = %d", n, v); tinycudart_count_copy(0, n); _r=S(tinynv_memset(st(s), (tinynv_devptr_t)p, v, n)); } tinycudart_time_api(2, tinycudart_now_ns()-_t0); return _r; }
+ cudaError_t cudaMemset(void *p, int v, size_t n) { tinycudart_capture_note("cudaMemset (synchronous)"); tinynv_status_t r = tinynv_memset(tinycudart_default_stream(), (tinynv_devptr_t)p, v, n); if (r == TINYNV_OK) r = tinynv_stream_sync(tinycudart_default_stream()); return S(r); }
+-cudaError_t cudaMallocManaged(void **p, size_t n, unsigned flags) { (void)p; (void)n; (void)flags; return E(cudaErrorNotSupported); } // only under GGML_CUDA_ENABLE_UNIFIED_MEMORY
++// Managed memory: mapped host pages that the card reaches and that this process sees at the card's own address, so one
++// pointer works on both sides (LocalLLM P2.7, cudart_extra.c).
++#include <dlfcn.h>
++cudaError_t cudaMallocManaged(void **p, size_t n, unsigned flags) {
++  static cudaError_t (*impl)(void **, size_t, unsigned);
++  if (!impl) impl = (cudaError_t (*)(void **, size_t, unsigned))dlsym(RTLD_DEFAULT, "tiny_malloc_managed");
++  if (!impl) return E(cudaErrorNotSupported);   // the shim alone, without LocalLLM's runtime extras
++  return E(impl(p, n, flags));
++}
+ cudaError_t cudaMemGetInfo(size_t *free_, size_t *total) {
+   size_t available = 0;
+   tinynv_device_props_t p = device_props(tinycudart_current_device(), &available);
+@@ -363,7 +371,8 @@
+     case cudaDevAttrMaxSharedMemoryPerBlock: *v = p.max_shared_per_block ? p.max_shared_per_block : 48 * 1024; break;
+     case cudaDevAttrMaxSharedMemoryPerBlockOptin: { int lim = optin_smem_for(p.cc_major, p.cc_minor); int drv = p.max_shared_per_sm ? p.max_shared_per_sm - 1024 : lim; *v = drv < lim ? drv : lim; } break;
+     case cudaDevAttrMaxSharedMemoryPerMultiprocessor: *v = p.max_shared_per_sm; break;
+-    case cudaDevAttrIntegrated: case cudaDevAttrConcurrentManagedAccess: case cudaDevAttrManagedMemory: *v = 0; break;
++    case cudaDevAttrIntegrated: case cudaDevAttrConcurrentManagedAccess: *v = 0; break;
++    case cudaDevAttrManagedMemory: *v = 1; break; // zero-copy managed memory (LocalLLM P2.7); no concurrent access, as without page migration
+     // The launch geometry and resource limits of the part, as libraries ask for them. CUB's DeviceScan asks for the
+     // maximum grid width between its two kernels and gives up silently on an error, so a table that answered a dozen
+     // attributes and refused the rest made every cumulative sum over a long row come back as memory contents
