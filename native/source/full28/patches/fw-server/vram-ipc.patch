@@ -1,0 +1,209 @@
+--- a/driver/fw-server/fw_proto.h	2026-12-15 07:19:11
++++ b/driver/fw-server/fw_proto.h	2026-12-24 16:40:48
+@@ -34,6 +34,7 @@
+ 
+ /* Only the monitor socket advertises this optional request. No change to the HELLO layout. */
+ #define FW_RM_CAP_CLIENTS         (1ull << 9)
++#define FW_RM_CAP_VRAM_IPC        (1ull << 10) /* RM_CMD_VRAM_EXPORT / RM_CMD_VRAM_IMPORT share VRAM between sessions (CUDA IPC) */
+ #define FW_RM_MAX_CLIENTS         8u
+ 
+ typedef struct {
+@@ -108,6 +109,12 @@
+   RM_CMD_VA_FREE       = 0x18,
+   RM_CMD_MEM_MAP       = 0x19,
+   RM_CMD_MEM_UNMAP     = 0x1a,
++  /* CUDA IPC (FW_RM_CAP_VRAM_IPC). EXPORT: a0 = a VRAM handle of this session; r0 = an export id any session of this
++   * server can import, r1 = the allocation's size. IMPORT: a0 = an export id; maps the same video memory into this
++   * session's address space and replies as RM_CMD_VRAM_ALLOC does (fw_rm_vram_alloc_resp_t); RM_CMD_VRAM_FREE of the
++   * returned handle unmaps it. The pages stay allocated until the exporter and every importer have freed them. */
++  RM_CMD_VRAM_EXPORT   = 0x1b,
++  RM_CMD_VRAM_IMPORT   = 0x1c,
+   RM_CMD_CHANNEL_OPEN  = 0x20,
+   RM_CMD_CHANNEL_CLOSE = 0x21,
+   RM_CMD_SUBMIT_KICK   = 0x30,
+--- a/driver/fw-server/fw_session.h	2026-12-15 07:19:11
++++ b/driver/fw-server/fw_session.h	2026-12-24 16:40:48
+@@ -22,6 +22,8 @@
+   uint64_t      bar1_off;
+   int           cpu_vis;
+   int           imported;   /* RM_CMD_SYSMEM_IMPORT: another card's buffer, not counted in sysmem_used */
++  uint64_t      export_id;  /* RM_CMD_VRAM_EXPORT/IMPORT: the export this record made, or imported (0: none) */
++  int           vram_import; /* RM_CMD_VRAM_IMPORT: another session's video memory, mapped here */
+ } fw_res_alloc_t;
+ 
+ /* RM_CMD_VA_RESERVE: an address range with nothing behind it until RM_CMD_MEM_MAP puts memory there. */
+--- a/driver/fw-server/fw_session.c	2026-12-23 00:05:18
++++ b/driver/fw-server/fw_session.c	2026-12-24 16:41:10
+@@ -134,7 +134,67 @@
+     if (arr[i].handle == handle) return (ssize_t)i;
+   }
+   return -1;
++}
++
++/* ---- CUDA IPC: video memory shared between sessions ----------------------------------------------------------------
++ * An export records the physical ranges of one session's VRAM allocation. Importers map those ranges into their own
++ * address spaces. The ranges are freed when the exporter has freed its allocation (or its session ended) and no
++ * importer still maps them; until then they belong to the export. One process serves every session, so a table here
++ * is shared by all of them. */
++typedef struct {
++  uint64_t id;
++  tinynv_paddr_range_t *ranges;  /* the exporter's while it lives, then the export's */
++  int nranges;
++  uint64_t size;
++  uint32_t refs;                 /* live imports */
++  int owner_alive;
++} fw_vram_export_t;
++static fw_vram_export_t *g_exports;
++static size_t g_nexports, g_capexports;
++
++static fw_vram_export_t *find_export(uint64_t id) {
++  for (size_t i = 0; i < g_nexports; i++) if (g_exports[i].id == id) return &g_exports[i];
++  return NULL;
++}
++static void drop_export_if_done(tinynv_mm_t *mm, fw_vram_export_t *e) {
++  if (e->owner_alive || e->refs) return;
++  if (!mm->wedged)
++    for (int i = 0; i < e->nranges; i++) tinynv_mm_pfree(mm, e->ranges[i].paddr);
++  free(e->ranges);
++  *e = g_exports[--g_nexports];
++}
++/* Unmap a mapping from this session without freeing its physical pages. */
++static void unmap_only(fw_session_t *s, tinynv_vmap_t *map) {
++  tinynv_mm_t *mm = &s->core->gpu.mm;
++  if (map->va && !mm->wedged && !s->rm_wedged) {
++    if (tinynv_mm_unmap_range(mm, s->root_pd, map->va, map->size)) mm->wedged = 1;
++    tinynv_va_ledger_free(map->va, map->size);
++    tinynv_tlsf_release(s->va, map->va);
++  }
+ }
++static void free_session_mapping(fw_session_t *s, tinynv_vmap_t *map);
++/* Free one VRAM record, whatever its export state. */
++static void free_vram_record(fw_session_t *s, fw_res_alloc_t *rec) {
++  tinynv_mm_t *mm = &s->core->gpu.mm;
++  fw_vram_export_t *e = rec->export_id ? find_export(rec->export_id) : NULL;
++  if (rec->vram_import) {
++    unmap_only(s, &rec->vmap);
++    free(rec->vmap.ranges);
++    memset(&rec->vmap, 0, sizeof(rec->vmap));
++    if (e) { e->refs--; drop_export_if_done(mm, e); }
++    return;
++  }
++  if (e && e->refs) {          /* still imported elsewhere: the pages outlive this mapping */
++    unmap_only(s, &rec->vmap);
++    e->ranges = rec->vmap.ranges;
++    rec->vmap.ranges = NULL;
++    e->owner_alive = 0;
++    memset(&rec->vmap, 0, sizeof(rec->vmap));
++    return;
++  }
++  if (e) { e->ranges = NULL; e->owner_alive = 0; *e = g_exports[--g_nexports]; }
++  free_session_mapping(s, &rec->vmap);
++}
+ 
+ static void free_session_mapping(fw_session_t *s, tinynv_vmap_t *map) {
+   tinynv_mm_t *mm = &s->core->gpu.mm;
+@@ -784,7 +844,7 @@
+ 
+   /* 5. Unmap & free all remaining client VRAM and sysmem allocations. */
+   for (size_t i = 0; i < s->nvram_allocs; i++) {
+-    free_session_mapping(s, &s->vram_allocs[i].vmap);
++    free_vram_record(s, &s->vram_allocs[i]);
+   }
+   for (size_t i = 0; i < s->nsysmem_allocs; i++) {
+     free_session_mapping(s, &s->sysmem_allocs[i].vmap);
+@@ -950,14 +1010,82 @@
+       return set_err(resp, FW_RM_ERR_BUSY, "VRAM handle is still mapped (RM_CMD_MEM_UNMAP it first)", resp_payload,
+                      resp_buf_cap);
+     fw_res_alloc_t *r = &s->vram_allocs[idx];
+-    if (r->cpu_vis) s->bar_used -= r->vmap.size;
+-    else s->vram_used -= r->vmap.size;
+-    tinynv_mm_vmap_free_as(mm, s->root_pd, s->va, &s->vram_allocs[idx].vmap);
++    if (!r->vram_import) {
++      if (r->cpu_vis) s->bar_used -= r->vmap.size;
++      else s->vram_used -= r->vmap.size;
++    }
++    free_vram_record(s, r);
+     s->vram_allocs[idx] = s->vram_allocs[--s->nvram_allocs];
+     if (mm->wedged) return set_err(resp, FW_RM_ERR_IO, tinynv_last_error(), resp_payload, resp_buf_cap);
+     return 0;
+   }
+ 
++  case RM_CMD_VRAM_EXPORT: {
++    ssize_t idx = find_res(s->vram_allocs, s->nvram_allocs, req->a0);
++    if (idx < 0) return set_err(resp, FW_RM_ERR_NOENT, "unknown VRAM handle", resp_payload, resp_buf_cap);
++    fw_res_alloc_t *r = &s->vram_allocs[idx];
++    if (r->vram_import || r->cpu_vis || !r->vmap.nranges)
++      return set_err(resp, FW_RM_ERR_INVALID, "only this session's own VRAM can be exported", resp_payload, resp_buf_cap);
++    if (!r->export_id) {
++      if (g_nexports == g_capexports) {
++        size_t c = g_capexports ? g_capexports * 2 : 16;
++        fw_vram_export_t *n = realloc(g_exports, c * sizeof(*n));
++        if (!n) return set_err(resp, FW_RM_ERR_NOMEM, "out of memory for exports", resp_payload, resp_buf_cap);
++        g_exports = n, g_capexports = c;
++      }
++      uint64_t id;
++      do { arc4random_buf(&id, sizeof(id)); } while (!id || find_export(id));
++      g_exports[g_nexports++] = (fw_vram_export_t){.id = id, .ranges = r->vmap.ranges, .nranges = r->vmap.nranges,
++                                                   .size = r->vmap.size, .refs = 0, .owner_alive = 1};
++      r->export_id = id;
++    }
++    resp->r0 = r->export_id;
++    resp->r1 = r->vmap.size;
++    return 0;
++  }
++
++  case RM_CMD_VRAM_IMPORT: {
++    if (resp_buf_cap < sizeof(fw_rm_vram_alloc_resp_t)) {
++      return set_err(resp, FW_RM_ERR_NOBUFS, "response buffer too small", resp_payload, resp_buf_cap);
++    }
++    fw_vram_export_t *e = find_export(req->a0);
++    if (!e || !e->owner_alive) return set_err(resp, FW_RM_ERR_NOENT, "unknown or freed export", resp_payload, resp_buf_cap);
++    fw_res_alloc_t rec;
++    memset(&rec, 0, sizeof(rec));
++    uint64_t align = e->size >= (2ull << 20) ? (2ull << 20) : TINYNV_MAP_PAGE;
++    uint64_t va = tinynv_mm_alloc_va_from(mm, s->va, e->size, align);
++    if (va == TINYNV_BAD_ADDR) return set_err(resp, FW_RM_ERR_NOMEM, tinynv_last_error(), resp_payload, resp_buf_cap);
++    if (!(rec.vmap.ranges = calloc((size_t)e->nranges, sizeof(*rec.vmap.ranges)))) {
++      tinynv_tlsf_release(s->va, va);
++      return set_err(resp, FW_RM_ERR_NOMEM, "out of memory for imported ranges", resp_payload, resp_buf_cap);
++    }
++    memcpy(rec.vmap.ranges, e->ranges, (size_t)e->nranges * sizeof(*rec.vmap.ranges));
++    rec.vmap.nranges = e->nranges;
++    rec.vmap.va = va;
++    rec.vmap.size = e->size;
++    if (tinynv_mm_map_range(mm, s->root_pd, va, e->size, rec.vmap.ranges, rec.vmap.nranges, 0)) {
++      free(rec.vmap.ranges);
++      tinynv_tlsf_release(s->va, va);
++      return set_err(resp, mm->wedged ? FW_RM_ERR_IO : FW_RM_ERR_NOMEM, tinynv_last_error(), resp_payload, resp_buf_cap);
++    }
++    rec.handle = s->next_res_handle++;
++    rec.export_id = e->id;
++    rec.vram_import = 1;
++    rec.bar1_off = TINYNV_BAD_ADDR;
++    if (append_res(&s->vram_allocs, &s->nvram_allocs, &s->cap_vram_allocs, &rec)) {
++      unmap_only(s, &rec.vmap);
++      free(rec.vmap.ranges);
++      return set_err(resp, FW_RM_ERR_NOMEM, "out of memory tracking the import", resp_payload, resp_buf_cap);
++    }
++    e->refs++;
++    fw_rm_vram_alloc_resp_t vr = {.handle = rec.handle, .gpu_va = va, .actual_size = e->size, .bar1_off = TINYNV_BAD_ADDR};
++    memcpy(resp_payload, &vr, sizeof(vr));
++    resp->payload_len = sizeof(vr);
++    resp->r0 = rec.handle;
++    resp->r1 = va;
++    return 0;
++  }
++
+   case RM_CMD_SYSMEM_ALLOC: {
+     if (resp_buf_cap < sizeof(fw_rm_sysmem_alloc_resp_t)) {
+       return set_err(resp, FW_RM_ERR_NOBUFS, "response buffer too small", resp_payload, resp_buf_cap);
+--- a/driver/fw-server/fw_core.c	2026-12-15 07:01:13
++++ b/driver/fw-server/fw_core.c	2026-12-24 16:41:10
+@@ -809,6 +809,7 @@
+   hr->caps_mask = FW_RM_CAP_SYSMEM_CMD | FW_RM_CAP_SYSMEM_GPFIFO | FW_RM_CAP_POWER_TEXT | FW_RM_CAP_POWER_LIMIT |
+                   FW_RM_CAP_VMM;
+   if (core->max_clients > 1) hr->caps_mask |= FW_RM_CAP_MULTI_CLIENT;
++  hr->caps_mask |= FW_RM_CAP_VRAM_IPC;
+   if (core->plat && core->plat->ops && core->plat->ops->dma_import) hr->caps_mask |= FW_RM_CAP_SYSMEM_IMPORT;
+   snprintf(hr->fw_ver, sizeof(hr->fw_ver), "%s", TINYNV_FW_VER);
+   snprintf(hr->chip_name, sizeof(hr->chip_name), "%s", d->chip_name);

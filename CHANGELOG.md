@@ -6,6 +6,22 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [27] - 24 December 2026
+
+Flash attention, IPC, managed memory and jiterator.
+
+### Added
+
+- CUDA IPC: memory handles and interprocess events.
+- Managed memory.
+- `torch.cuda.jiterator` user API.
+- Flash attention (`TINYDNN_FLASH`).
+- Eager dropout on PyTorch's Philox kernel (D-1).
+
+### Fixed
+
+- Eager and graphed dropout draw the same masks (`test_graph_rng_functional`).
+
 ## [26] - 24 December 2026
 
 Runtime fixes and NVRTC.
@@ -204,6 +220,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[27]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-27
 [26]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-26
 [25]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-25
 [24]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-24
