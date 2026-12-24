@@ -1,0 +1,67 @@
+name: Bug report
+description: Something doesn't work or gives wrong results on the GPU.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check the [known issues](https://github.com/Hackoak/intel-mac-torch-gpu/blob/main/native/source/full28/RELEASES.md) first.
+  - type: input
+    id: build
+    attributes:
+      label: Wheel build
+      description: The build number in the wheel's file name, for example 28.
+      placeholder: "28"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: Output of `sw_vers -productVersion`.
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU
+      placeholder: RTX 3060 12 GB
+    validations:
+      required: true
+  - type: input
+    id: driver
+    attributes:
+      label: intel-mac-cuda commit
+      description: The commit your driver kit and firmware server were built from, and whether vram-ipc.patch is applied.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: PyTorch environment
+      description: Output of `python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.backends.cudnn.version())"`
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: A small script that shows the problem.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+      description: What you expected, what happened, and the full error or log output. For wrong results, include the CPU result too.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The logs above contain no personal paths or data I don't want made public.
+          required: true

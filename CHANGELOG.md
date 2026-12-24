@@ -6,6 +6,18 @@ Only build 28 and later are distributed. Earlier builds are documented for refer
 
 The repository history was imported from the development tree when the project was published (26 December 2026): one commit per build, dated when that build was completed, with each file in its published form.
 
+## [28] - 25 December 2026
+
+First public wheel.
+
+### Changed
+
+- Sources compile with `-ffile-prefix-map`; PyTorch's build-configuration text is rewritten to that prefix.
+- Debug maps and machine-specific rpaths are stripped from every library.
+- `wheel_scrub.py` checks the finished wheel and stops the build if any file still names a local path.
+- NVRTC and the driver API find Clang and ptxas through `TINYJIT_CLANG`/`TINYJIT_PTXAS`, `$CUDA_HOME/bin` or `PATH`.
+- Default firmware directory: `/usr/local/share/tinygpu-fw/firmware`.
+
 ## [27] - 24 December 2026
 
 Flash attention, IPC, managed memory and jiterator.
@@ -220,6 +232,7 @@ First clean TinyDNN wheel.
 
 - Clean, reproducible build tree separate from the earlier PyTorch builds.
 
+[28]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-28
 [27]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-27
 [26]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-26
 [25]: https://github.com/Hackoak/intel-mac-torch-gpu/releases/tag/pytorch-cuda-25

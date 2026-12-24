@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Build and install help
+    url: https://github.com/Hackoak/intel-mac-torch-gpu/blob/main/native/source/full28/BUILDING.md
+    about: Requirements and every step of the build.
+  - name: Driver and firmware server problems
+    url: https://github.com/buyddy/intel-mac-cuda/issues
+    about: Problems in the driver kit or firmware server itself belong in intel-mac-cuda.
+  - name: Security problem
+    url: https://github.com/Hackoak/intel-mac-torch-gpu/security/advisories/new
+    about: Report security problems privately.

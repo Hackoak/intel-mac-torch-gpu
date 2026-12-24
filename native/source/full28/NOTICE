@@ -1,0 +1,22 @@
+intel-mac-torch-gpu: CUDA-enabled PyTorch 2.8 for Intel macOS (developed in the LocalLLM project as native/source/full28)
+
+This directory is distributed under the BSD 3-Clause License (see LICENSE at the
+repository root). It builds on, patches or links the following projects, which
+keep their own licenses:
+
+- PyTorch 2.8.0 (commit ba56102), BSD-3-Clause. The wheels are builds of PyTorch
+  and carry its LICENSE and NOTICE in torch-*.dist-info/licenses. Includes
+  CUTLASS and flash-attention, BSD-3-Clause, as PyTorch third-party code.
+- intel-mac-cuda driver kit (TinyGPU firmware server, libtinycudart, libtinycublas,
+  libtinynv), MIT. Patched under patches/shim and patches/fw-server.
+- LLVM/Clang 21, Apache-2.0 with LLVM exceptions (compiler, demangler).
+- Joe and Kuo Sobol direction numbers (third_party/joe-kuo), BSD-style; see
+  third_party/joe-kuo/LICENCE.
+
+NVIDIA software is not redistributed in source form. The CUDA 12.8 and cuDNN 9.10
+headers are downloaded at build time and are not part of this source tree or the
+wheels. GPU code is assembled by NVIDIA ptxas and links NVIDIA libdevice under the
+NVIDIA CUDA Toolkit End User License Agreement. curand_reference.json records
+outputs of NVIDIA libcurand, used only as test expectations. TinyDNN implements the
+cuDNN API independently; it contains no NVIDIA cuDNN code. NVIDIA, CUDA and cuDNN
+are trademarks of NVIDIA Corporation.

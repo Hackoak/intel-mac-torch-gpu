@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest support for a PyTorch or CUDA feature that doesn't work yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should work
+      description: The PyTorch API or CUDA library function, and what you're trying to do with it.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What happens now
+      description: The error or fallback you see today, with the wheel build number.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Links, upstream tests that cover it, or ideas for the implementation.
